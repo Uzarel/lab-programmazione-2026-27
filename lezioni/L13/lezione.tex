@@ -1,0 +1,1076 @@
+% ============================================================================
+%  Laboratorio di Programmazione -- Lezione 13 (1 dicembre 2026)
+%  Compilare con:  pdflatex -shell-escape Lezione13_File_di_Testo_Ripasso.tex
+%  Richiede: mermaid.sty (nel progetto) + Mermaid CLI `mmdc` nel PATH
+%  NB: ogni frame che contiene codice (lstlisting) o un diagramma (mermaid)
+%      deve essere dichiarato [fragile].
+% ============================================================================
+\documentclass[10pt,aspectratio=169,xcolor={table}]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% `provide=*` carica la localizzazione italiana dai file .ini di babel: funziona anche
+% su installazioni TeX prive di texlive-lang-italian; con una TeX Live completa e`
+% equivalente al classico \usepackage[italian]{babel}.
+\usepackage[italian,provide=*]{babel}
+\usepackage[utf8]{inputenc}
+
+% Localizzazione dei nomi dei blocchi Beamer
+\uselanguage{italian}
+\languagepath{italian}
+\deftranslation[to=italian]{Definition}{Definizione}
+\deftranslation[to=italian]{Theorem}{Teorema}
+\deftranslation[to=italian]{Example}{Esempio}
+\deftranslation[to=italian]{Proof}{Dimostrazione}
+\deftranslation[to=italian]{Corollary}{Corollario}
+\deftranslation[to=italian]{Lemma}{Lemma}
+
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{mermaid}
+
+% Mermaid: sfondo trasparente e dimensione massima adatta a una slide 16:9
+\MermaidRendererOptions{-b transparent}
+\MermaidAdjustBoxOpts{max width=0.95\linewidth,max height=0.62\textheight,center}
+
+% Configurazione colori per il codice
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\definecolor{keywordblue}{rgb}{0.0,0.0,0.7}
+
+% Stile per snippet Java
+\lstdefinestyle{javastyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{keywordblue}\bfseries,
+    numberstyle=\scriptsize\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=none,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    aboveskip=0.6\medskipamount,
+    belowskip=0.6\medskipamount,
+    language=Java,
+    morekeywords={default},
+    literate={à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1
+             {ò}{{\`o}}1 {ù}{{\`u}}1 {È}{{\`E}}1
+}
+\lstset{style=javastyle}
+
+% Stile per righe di terminale e contenuto dei file
+\lstdefinestyle{shell}{
+    language=bash,
+    backgroundcolor=\color{black!85},
+    basicstyle=\ttfamily\footnotesize\color{white},
+    keywordstyle=\color{white},
+    stringstyle=\color{white},
+    commentstyle=\color{green!70},
+    numbers=none,
+    frame=none,
+    aboveskip=0.6\medskipamount,
+    belowskip=0.6\medskipamount,
+    showstringspaces=false
+}
+
+\title[Lezione 13 -- File di testo, ripasso]{Lezione 13 -- File di testo, ripasso}
+\subtitle{stream di byte e di caratteri, gli stream standard; scrivere con \texttt{PrintWriter} e \texttt{FileWriter}, leggere con \texttt{Scanner} e \texttt{BufferedReader}; \texttt{close} e il try-with-resources}
+\author[Mattia Fonisto]{Mattia Fonisto}
+\institute[Lab.\ di Programmazione]{Laboratorio di Programmazione -- Ingegneria Informatica, II anno\\
+           Università degli Studi di Napoli Federico II -- Sede di San Giovanni a Teduccio}
+\date{1 dicembre 2026}
+
+\begin{document}
+
+\frame{\titlepage}
+
+% ========================================================================
+\begin{frame}{Agenda della lezione (2h)}
+\begin{enumerate}
+    \item \textbf{Ripasso e Homework 12} \hfill (\emph{15 min})
+    \begin{itemize}
+        \item uno di voi alla lavagna con \texttt{Libro}, \texttt{ListaOrdinata} o \texttt{Palindromi}: lo commentiamo insieme
+    \end{itemize}
+    \item \textbf{I file di testo} \hfill (\emph{35 min})
+    \begin{itemize}
+        \item gli stream; file di testo e file binari; gli stream standard
+        \item scrivere: \texttt{PrintWriter}, il buffer e \texttt{close}, \texttt{FileWriter} e l'append
+        \item leggere: \texttt{Scanner} su un \texttt{File}, \texttt{nextLine} e \texttt{split}; \texttt{FileReader} e \texttt{BufferedReader}
+        \item le eccezioni dei file; chiudere sempre: il try-with-resources
+    \end{itemize}
+    \item \textbf{Esercitazione} -- tutti insieme \hfill (\emph{50 min})
+    \begin{itemize}
+        \item \emph{Commentiamo insieme}: un contatto della rubrica, da e verso una riga di file
+        \item \emph{Insieme, passo passo}: la rubrica su file CSV, in una lista concatenata ordinata
+    \end{itemize}
+    \item \textbf{Wrap-up e Homework 13} \hfill (\emph{10 min})
+\end{enumerate}
+\end{frame}
+
+% ========================================================================
+\section{I file di testo}
+
+\begin{frame}[fragile]{Stream: un flusso di dati fra una sorgente e una destinazione}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{block}{Stream}
+\small Uno \emph{stream} (flusso) è una sequenza di dati che scorre da una \emph{sorgente} a una \emph{destinazione} e viene trattata un pezzo alla volta, nell'ordine in cui arriva, senza doverla avere tutta insieme: come un video in streaming, che si guarda mentre arriva, senza averlo prima scaricato per intero.
+\end{block}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item per un programma: uno stream \textbf{di ingresso} porta i dati da una sorgente (la tastiera, un file) al programma; uno \textbf{di uscita} dal programma a una destinazione (il video, un file). Si usano allo stesso modo, qualunque sia la sorgente o la destinazione: si apre, si legge o si scrive in sequenza, si chiude
+    \item \textbf{gli stream standard}, già aperti all'avvio di ogni programma: \texttt{System.in} dalla tastiera (finora passato a uno \texttt{Scanner}), \texttt{System.out} verso il video, \texttt{System.err} verso il video per gli errori (gli stack trace, lezione~10)
+\end{itemize}
+
+\column{0.5\textwidth}
+\MermaidAdjustBoxOpts{max width=\linewidth,max height=0.55\textheight,center}
+\begin{mermaid}
+---
+config:
+  themeVariables:
+    fontSize: 22px
+  flowchart:
+    nodeSpacing: 20
+    rankSpacing: 60
+    wrappingWidth: 600
+---
+flowchart LR
+  K["tastiera"]
+  F1["numeri.txt"]
+  P["<b>programma</b>"]
+  V["video"]
+  F2["copia.txt"]
+  K -- "System.in" --> P
+  F1 -- "Scanner" --> P
+  P -- "System.out" --> V
+  P -- "PrintWriter" --> F2
+  style P fill:#dbeafe,stroke:#1d4ed8
+  style F1 fill:#fef3c7,stroke:#b45309
+  style F2 fill:#fef3c7,stroke:#b45309
+\end{mermaid}
+\MermaidAdjustBoxOpts{max width=0.95\linewidth,max height=0.62\textheight,center}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item oggi la sorgente e la destinazione sono \textbf{file}: in ingresso con \texttt{Scanner} o \texttt{BufferedReader}, in uscita con \texttt{PrintWriter} o \texttt{FileWriter}. Il nome del file (\texttt{numeri.txt}) è \textbf{relativo alla cartella} da cui si lancia \texttt{java}
+    \item la \textbf{fine dello stream}: quando non c'è più nulla da leggere il sistema operativo lo dice al programma; in Java lo si scopre con un metodo che risponde \texttt{false} (\texttt{hasNext}) o restituisce \texttt{null} (\texttt{readLine})
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{File di testo e file binari; stream di caratteri e stream di byte}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{block}{File di testo}
+\small Ogni file è una sequenza di byte. In un \emph{file di testo} i byte sono i codici di caratteri (lezione~4), divisi in righe dal carattere di fine riga, \texttt{'\textbackslash n'}: qualunque editor lo mostra. In un \emph{file binario} i byte sono dati così come stanno in memoria: li interpreta solo un programma che conosce il formato (un'immagine, un \texttt{.class}).
+\end{block}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item in un file di testo \textbf{un numero è testo}: \texttt{28} sono i due caratteri \texttt{'2'} e \texttt{'8'}; per farci dei calcoli va convertito, con \texttt{Integer.parseInt} (lezione~4) o con un \texttt{nextInt} che converte per noi
+    \item Java ha due famiglie di stream in \texttt{java.io}: quelli di \textbf{caratteri} (le classi di oggi) e quelli di \textbf{byte}, per i file binari; \texttt{System.in} e \texttt{System.out} sono di byte, ma \texttt{Scanner} e \texttt{println} convertono per noi
+\end{itemize}
+
+\column{0.5\textwidth}
+\footnotesize
+\textbf{Lo stesso valore nei due tipi di file}
+\begin{center}
+\scriptsize\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{2.1cm}|}
+\hline
+ & \textbf{file di testo} & \textbf{file binario} \\
+\hline
+l'\texttt{int} \texttt{2000000000} & 10 caratteri (le cifre): 10 byte & 4 byte \\
+\hline
+l'\texttt{int} \texttt{7} & 1 carattere: 1 byte & 4 byte, sempre \\
+\hline
+chi lo legge & una persona, con un editor & un programma che conosce il formato \\
+\hline
+stream di Java & di \textbf{caratteri} & di \textbf{byte} \\
+\hline
+\end{tabular}
+\end{center}
+\begin{itemize}\itemsep=3pt
+    \item una cifra o una lettera senza accento occupa 1 byte: nel testo lo spazio dipende da quante cifre ha il numero, nel binario dal tipo
+    \item \textbf{nessuno dei due conviene sempre}: il testo lo legge chiunque, con qualunque programma, ma i numeri vanno convertiti e quelli grandi occupano di più; il binario è compatto e pronto per i calcoli, ma serve un programma che ne conosca il formato
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Scrivere un file di testo: \texttt{PrintWriter} -- \texttt{ScriviNumeri.java}}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+import java.io.FileNotFoundException;
+import java.io.PrintWriter;
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static void main(String[] args)
+        throws FileNotFoundException {
+    int[] v = { 7, 4, 9, 2, 5 };
+    PrintWriter out = new PrintWriter("numeri.txt");
+    for (int x : v) {
+        out.println(x);   // come System.out
+    }
+    out.close();
+    System.out.println("scritti " + v.length);
+}
+\end{lstlisting}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+$ java ScriviNumeri
+scritti 5
+$ cat numeri.txt
+7
+4
+9
+2
+5
+\end{lstlisting}
+{\scriptsize \texttt{cat} mostra un file nel terminale (su Windows \texttt{type}).}
+
+\column{0.44\textwidth}
+\begin{block}{Aprire e chiudere}
+\small \emph{Aprire} un file è chiedere al sistema operativo di collegarlo al programma: nasce uno stream verso il file, con una \emph{posizione corrente}, il punto della prossima scrittura. \emph{Chiudere}, con \texttt{close()}, scioglie il collegamento.
+\end{block}
+\footnotesize
+\begin{itemize}\itemsep=2pt
+    \item \texttt{new PrintWriter("numeri.txt")} apre \textbf{in scrittura}: il programma può solo scrivere, dall'inizio. Se il file non esiste viene creato; se esiste viene \textbf{svuotato}: ciò che conteneva è perso
+    \item \texttt{out} non è il file: rappresenta il collegamento. Ogni \texttt{println} (\texttt{print}, \texttt{printf}: come su \texttt{System.out}) scrive nella posizione corrente e la fa avanzare
+    \item \texttt{FileNotFoundException} se il file non si può creare: qui il \texttt{main} la dichiara
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Il buffer, \texttt{close} e l'append -- \texttt{SenzaClose.java}, \texttt{Aggiungi.java}}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+String nome = "vuoto.txt";
+PrintWriter out = new PrintWriter(nome);
+out.println("questa resta nel buffer");
+// manca out.close()
+\end{lstlisting}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+$ java SenzaClose
+$ cat vuoto.txt
+$
+\end{lstlisting}
+\begin{block}{Buffer}
+\small Un \emph{buffer} è una zona di memoria in cui i dati sostano in attesa di essere trasferiti tutti insieme, gestita come una \emph{coda} (FIFO, lezione~12): un video in streaming ne accumula qualche secondo prima di mostrarlo. \texttt{PrintWriter} ne ha uno: i caratteri arrivano al file quando è pieno o alla \texttt{close()}.
+\end{block}
+\footnotesize
+\begin{itemize}\itemsep=2pt
+    \item senza \texttt{close()} ciò che è nel buffer va perduto: \texttt{vuoto.txt} resta vuoto. Il buffer c'è perché scrivere sul disco costa
+\end{itemize}
+
+\column{0.52\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static void main(String[] args)
+        throws IOException {
+    String nome = "log.txt";
+    FileWriter f = new FileWriter(nome, true);
+    f.write("argomenti: " + args.length + "\n");
+    f.close();
+}
+\end{lstlisting}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+$ java Aggiungi
+$ java Aggiungi a b
+$ cat log.txt
+argomenti: 0
+argomenti: 2
+\end{lstlisting}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item \textbf{append} (aggiungere in coda): \texttt{new FileWriter(nome, flag)} con \texttt{flag} uguale a \texttt{true} apre il file \textbf{senza svuotarlo} e mette la posizione corrente alla fine: ciò che si scrive si aggiunge a ciò che c'era. Con \texttt{false}, o senza \texttt{flag}, lo svuota, come \texttt{PrintWriter}
+    \item \texttt{FileWriter} scrive con \texttt{write(String)}: non ha \texttt{println}, il fine riga \texttt{"\textbackslash n"} si mette a mano. Costruttore, \texttt{write} e \texttt{close} sollevano \texttt{IOException}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Leggere un file di testo: \texttt{Scanner} su un \texttt{File} -- \texttt{LeggiNumeri.java}}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Scanner;
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static void main(String[] args)
+        throws FileNotFoundException {
+    Scanner in = new Scanner(new File("numeri.txt"));
+    int quanti = 0;
+    int somma = 0;
+    while (in.hasNextInt()) {   // un altro intero?
+        somma += in.nextInt();   // come da tastiera
+        quanti++;
+    }
+    in.close();
+    System.out.println(quanti + " numeri");
+    System.out.println("somma " + somma);
+}
+\end{lstlisting}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+$ java LeggiNumeri
+5 numeri
+somma 27
+\end{lstlisting}
+
+\column{0.42\textwidth}
+\begin{block}{\texttt{Scanner} su un file}
+\small Lo \texttt{Scanner} della lezione~1 legge da qualunque stream: \texttt{new Scanner(new File(nome))} lo collega a un file invece che a \texttt{System.in}. \texttt{next}, \texttt{nextInt}, \texttt{nextDouble} e \texttt{nextLine} funzionano come da tastiera.
+\end{block}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item \texttt{File} (\texttt{java.io}) rappresenta il nome di un file sul disco: \texttt{new Scanner("numeri.txt")} compila, ma legge \textbf{la stringa stessa}
+    \item \textbf{quanti numeri ci sono non si sa}: \texttt{hasNextInt()} dice se c'è ancora un intero da leggere: \texttt{false} alla fine del file, o se ciò che segue non è un intero; così \texttt{hasNext()} e \texttt{hasNextLine()}
+    \item \texttt{FileNotFoundException} se il file non c'è; \texttt{close()} anche in lettura
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Leggere riga per riga: \texttt{nextLine} e \texttt{split} -- \texttt{MediaVoti.java}}
+\begin{columns}[T]
+\column{0.67\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static void main(String[] args)
+        throws FileNotFoundException {
+    Scanner in = new Scanner(new File("voti.txt"));
+    int somma = 0;
+    int quanti = 0;
+    while (in.hasNextLine()) {   // un'altra riga?
+        String riga = in.nextLine();   // "Analisi,28"
+        String[] campi = riga.split(",");   // "Analisi", "28"
+        somma += Integer.parseInt(campi[1]);
+        quanti++;
+    }
+    in.close();
+    System.out.printf("media di %d voti: %.2f%n",
+            quanti, (double) somma / quanti);
+}
+\end{lstlisting}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+$ cat voti.txt
+Analisi,28
+Fisica,25
+Programmazione,30
+$ java MediaVoti
+media di 3 voti: 27.67
+\end{lstlisting}
+
+\column{0.33\textwidth}
+\begin{block}{\texttt{split}}
+\small \texttt{s.split(",")} spezza la stringa \texttt{s} dove trova la virgola e restituisce un \texttt{String[]} con i pezzi, senza le virgole.
+\end{block}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item \textbf{una riga, un record}: nome e voto separati da una virgola, il formato \textbf{CSV}
+    \item \texttt{nextInt} qui non va: la riga mescola testo e numero. Si legge \textbf{tutta la riga} e la si spezza; i pezzi sono \texttt{String}: il voto diventa \texttt{int} con \texttt{parseInt}
+    \item il separatore può essere anche \texttt{";"} o \texttt{" "}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Le eccezioni dei file -- \texttt{Apri.java}}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static void main(String[] args) {
+    String nome = "manca.txt";
+    try {
+        Scanner in = new Scanner(new File(nome));
+        System.out.println("aperto " + nome);
+        in.close();
+    } catch (FileNotFoundException e) {
+        System.out.println("non aperto: "
+                + e.getMessage());
+    }
+    System.out.println("fine");
+}
+\end{lstlisting}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+$ java Apri
+non aperto: manca.txt (No such file or directory)
+fine
+\end{lstlisting}
+\footnotesize
+\textbf{Senza il \texttt{catch}} (il \texttt{main} dichiara \texttt{throws}): il programma termina
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+Exception in thread "main"
+java.io.FileNotFoundException:
+manca.txt (No such file or directory)
+    at ...
+\end{lstlisting}
+
+\column{0.46\textwidth}
+\MermaidAdjustBoxOpts{max width=\linewidth,max height=0.17\textheight,center}
+\begin{mermaid}
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+  themeVariables:
+    fontSize: 28px
+---
+classDiagram
+  direction LR
+  class Exception
+  class IOException
+  class FileNotFoundException
+  Exception <|-- IOException
+  IOException <|-- FileNotFoundException
+\end{mermaid}
+\MermaidAdjustBoxOpts{max width=0.95\linewidth,max height=0.62\textheight,center}
+\footnotesize
+\begin{itemize}\itemsep=1pt
+    \item sono \textbf{controllate} (lezione~10): il compilatore \textbf{obbliga} a occuparsene. Chi chiama un metodo che può sollevarle deve catturarle con \texttt{try}/\texttt{catch} (come \texttt{Apri}) oppure dichiararle con \texttt{throws} (come i \texttt{main} degli esempi); altrimenti il programma \textbf{non compila}: un file può sempre mancare
+    \item \texttt{FileNotFoundException}: il file non si può aprire: non esiste, manca il permesso, oppure (su Windows) lo sta usando un altro programma
+    \item \texttt{IOException}, la superclasse: un errore \textbf{durante} la lettura o la scrittura (\texttt{readLine}, \texttt{write}, \texttt{close}); un \texttt{catch (IOException e)} cattura anche la sottoclasse
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{\texttt{FileReader} e \texttt{BufferedReader}: \texttt{readLine} -- \texttt{Numera.java}}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static void main(String[] args)
+        throws IOException {
+    FileReader f = new FileReader("note.txt");
+    BufferedReader in = new BufferedReader(f);
+    PrintWriter out = new PrintWriter("numerate.txt");
+    int n = 0;
+    String riga = in.readLine();   // null se finito
+    while (riga != null) {
+        n++;
+        out.println(n + ": " + riga);
+        riga = in.readLine();   // la prossima
+    }
+    in.close();
+    out.close();
+    System.out.println("righe copiate: " + n);
+}
+\end{lstlisting}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+$ java Numera
+righe copiate: 3
+$ cat numerate.txt
+1: comprare il latte
+2: chiamare Luca
+3: studiare Java
+\end{lstlisting}
+
+\column{0.42\textwidth}
+\vspace{-0.1cm}
+\begin{block}{\texttt{BufferedReader}}
+\small \texttt{FileReader} è l'oggetto che tiene aperto un file in lettura: il collegamento, con la posizione del prossimo carattere; da solo legge \emph{un carattere alla volta}, con \texttt{read()}. \texttt{BufferedReader} lo \emph{wrappa}: lo riceve nel costruttore e aggiunge un buffer e \texttt{readLine()}: la prossima riga, o \texttt{null} a file finito.
+\end{block}
+\footnotesize
+\begin{itemize}\itemsep=1pt
+    \item \textbf{lo schema}: la prima riga si legge prima del \texttt{while}, la prossima in fondo al corpo; il \texttt{null} non è un errore: il file è finito
+    \item \textbf{rispetto a \texttt{Scanner}}: \texttt{Scanner} riconosce parole e numeri e li converte; \texttt{BufferedReader} dà solo righe intere (i numeri con \texttt{parseInt}), ma è più veloce: cerca solo il fine riga
+    \item \texttt{readLine} e \texttt{close} sollevano \texttt{IOException}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Chiudere sempre: \texttt{finally} o try-with-resources -- \texttt{LeggiNumeri.java}}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\footnotesize
+\textbf{Con il \texttt{finally} della lezione~10} (\texttt{ConFinally.java}):
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+String nome = "numeri.txt";
+Scanner in = null;   // fuori dal try
+try {
+    in = new Scanner(new File(nome));
+    int somma = 0;
+    while (in.hasNextInt()) {
+        somma += in.nextInt();
+    }
+    System.out.println("somma " + somma);
+} finally {
+    if (in != null) {   // apertura fallita?
+        in.close();
+    }
+}
+\end{lstlisting}
+\begin{itemize}\itemsep=2pt
+    \item \textbf{perché chiudere}: un file aperto è una risorsa che il sistema operativo riserva al programma; finché resta aperto è occupato (su Windows nessun altro può cancellarlo), e i file aperti insieme sono limitati
+    \item va chiuso \textbf{anche se scatta un'eccezione}: lavoro del \texttt{finally}, ma \texttt{in} va dichiarata prima e controllata con \texttt{null}
+\end{itemize}
+
+\column{0.52\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+String nome = "numeri.txt";
+try (Scanner in = new Scanner(new File(nome))) {
+    int somma = 0;
+    while (in.hasNextInt()) {
+        somma += in.nextInt();
+    }
+    System.out.println("somma " + somma);
+}   // qui Java chiama in.close()
+\end{lstlisting}
+\begin{block}{try-with-resources}
+\small \texttt{try (Tipo r = new Tipo(...)) \{ ... \}}: la \emph{risorsa} dichiarata fra le parentesi viene chiusa da Java alla fine del blocco, anche se scatta un'eccezione: \texttt{close()} non si scrive. Vale per le classi che implementano l'interfaccia \texttt{AutoCloseable}: \texttt{Scanner}, \texttt{PrintWriter}, \texttt{BufferedReader}, \texttt{FileReader}, \texttt{FileWriter}.
+\end{block}
+\footnotesize
+\begin{itemize}\itemsep=2pt
+    \item \texttt{in} è visibile solo nel blocco; \texttt{catch} e \texttt{finally} si aggiungono dopo la graffa; più risorse separate da \texttt{;} (\texttt{Copia.java}). \textbf{Da oggi è il modo di aprire un file}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}{Le classi di oggi, a confronto}
+\begin{center}
+\scriptsize\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{2.7cm}|}
+\hline
+ & \textbf{\texttt{Scanner}} & \textbf{\texttt{BufferedReader}} & \textbf{\texttt{PrintWriter}} & \textbf{\texttt{FileWriter}} \\
+\hline
+serve a & leggere (\texttt{java.util}) & leggere (\texttt{java.io}) & scrivere (\texttt{java.io}) & scrivere (\texttt{java.io}) \\
+\hline
+si apre con & \texttt{new Scanner(new File(nome))} & \texttt{new BufferedReader(new FileReader(nome))} & \texttt{new PrintWriter(nome)} & \texttt{new FileWriter(nome, flag)}: con \texttt{flag} \texttt{true} fa append \\
+\hline
+se il file non c'è & \texttt{FileNotFoundException} & \texttt{FileNotFoundException} & lo crea & lo crea \\
+\hline
+se il file c'è & lo legge & lo legge & lo svuota & lo svuota, o aggiunge in fondo \\
+\hline
+i metodi & \texttt{next}, \texttt{nextInt}, \texttt{nextDouble}, \texttt{nextLine} & \texttt{readLine}; i numeri con \texttt{parseInt} & \texttt{println}, \texttt{print}, \texttt{printf} & \texttt{write(String)}: non va a capo, serve \texttt{"\textbackslash n"} \\
+\hline
+fine del file & \texttt{hasNext...()} dà \texttt{false} & \texttt{readLine()} dà \texttt{null} & -- & -- \\
+\hline
+eccezioni da catturare o dichiarare & solo il costruttore & \texttt{readLine} e \texttt{close}: \texttt{IOException} (il costruttore di \texttt{FileReader}: \texttt{FileNotFoundException}) & solo il costruttore & costruttore, \texttt{write} e \texttt{close}: \texttt{IOException} \\
+\hline
+\end{tabular}
+\end{center}
+\footnotesize
+\begin{itemize}\itemsep=1pt
+    \item in lettura \texttt{Scanner} è più comodo (i numeri), \texttt{BufferedReader} più veloce; in scrittura \texttt{PrintWriter}, e \texttt{FileWriter} con \texttt{write} per l'append
+    \item \texttt{NumberFormatException} di \texttt{parseInt} (e \texttt{InputMismatchException} di \texttt{nextInt}) restano non controllate: un dato sbagliato nel file è un errore nel file; tutte le classi si chiudono con il try-with-resources
+\end{itemize}
+\end{frame}
+
+% ========================================================================
+\section{Esercitazione}
+
+\begin{frame}[fragile]{Commentiamo insieme (20 min) -- il problema}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\footnotesize
+\textbf{Il problema.} Una rubrica telefonica va conservata su file, per ritrovarla alla prossima esecuzione: un file CSV con una riga per contatto, \texttt{nome,cognome,telefono}. La classe \texttt{Contatto} è già scritta e sa trasformarsi in una riga del file e nascere da una riga: la leggiamo riga per riga insieme a \texttt{ProvaContatto}, che scrive due contatti su \texttt{prova.csv} e li rilegge.
+
+\vspace{0.1cm}
+\textbf{Le regole}
+\begin{itemize}\itemsep=2pt
+    \item un contatto è \textbf{immutabile}: nome, cognome e telefono, decisi nel costruttore
+    \item il telefono è una \texttt{String}: \texttt{0812345678} inizia con uno zero, e non si fanno calcoli con i numeri di telefono
+    \item l'\textbf{ordine naturale} è per cognome; a parità di cognome, per nome
+    \item \texttt{toString} dà \texttt{Russo Anna: 3331234567}; \texttt{toRiga()} dà la riga del file, \texttt{Anna,Russo,3331234567}; \texttt{daRiga(riga)} fa il percorso inverso
+    \item una riga che non ha tre campi non è un contatto: \texttt{IllegalArgumentException}
+\end{itemize}
+
+\column{0.44\textwidth}
+\MermaidAdjustBoxOpts{max width=\linewidth,max height=0.52\textheight,center}
+\begin{mermaid}
+---
+config:
+  themeVariables:
+    fontSize: 22px
+  flowchart:
+    nodeSpacing: 20
+    rankSpacing: 36
+    wrappingWidth: 600
+---
+flowchart TB
+  O["<b>Contatto</b><br/>nome: Anna<br/>cognome: Russo<br/>telefono: 3331234567"]
+  S["<b>riga del file</b><br/>Anna,Russo,3331234567"]
+  N["<b>Contatto</b> (nuovo)<br/>nome: Anna<br/>cognome: Russo<br/>telefono: 3331234567"]
+  O -- "toRiga()" --> S
+  S -- "Contatto.daRiga(riga)" --> N
+  style O fill:#dbeafe,stroke:#1d4ed8
+  style N fill:#dbeafe,stroke:#1d4ed8
+  style S fill:#fef3c7,stroke:#b45309
+\end{mermaid}
+\MermaidAdjustBoxOpts{max width=0.95\linewidth,max height=0.62\textheight,center}
+\footnotesize
+\begin{itemize}\itemsep=2pt
+    \item \texttt{toRiga} è un metodo d'istanza: parte da \texttt{this}; \texttt{daRiga} è \texttt{static}: non c'è ancora un oggetto, lo \textbf{crea} lui, con il costruttore
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Commentiamo insieme -- \texttt{Contatto.java} (1/2)}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public class Contatto
+        implements Comparable<Contatto> {
+
+    private final String nome;
+    private final String cognome;
+    private final String telefono;
+
+    public Contatto(String nome, String cognome,
+            String telefono) {
+        this.nome = nome;
+        this.cognome = cognome;
+        this.telefono = telefono;
+    }
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+/** Per cognome; a parita' di cognome, per nome. */
+@Override
+public int compareTo(Contatto altro) {
+    int c = cognome.compareTo(altro.cognome);
+    if (c != 0) {
+        return c;
+    }
+    return nome.compareTo(altro.nome);
+}
+\end{lstlisting}
+
+\column{0.44\textwidth}
+\footnotesize
+\begin{itemize}\itemsep=4pt
+    \item \textbf{immutabile} (lezione~6): tre variabili \texttt{private final}, nessun \texttt{set}; i tre \texttt{get} ci sono nel file e non sono mostrati
+    \item le tre variabili sono \texttt{String}: \textbf{non si copiano}, perché le \texttt{String} sono immutabili; nessun privacy leak
+    \item \texttt{Comparable<Contatto>} come \texttt{Persona} nella lezione~12: \texttt{compareTo} confronta prima i cognomi con il \texttt{compareTo} di \texttt{String} (lezione~2); se sono diversi quello è il risultato, altrimenti decide il nome. Due \texttt{return}: il primo esce subito quando il cognome basta
+    \item \texttt{altro.cognome}: \texttt{private} è visibile in tutta la classe, per ogni oggetto di quella classe (lezione~5)
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Commentiamo insieme -- \texttt{Contatto.java} (2/2)}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+@Override
+public String toString() {
+    return cognome + " " + nome + ": " + telefono;
+}
+
+/** La riga CSV: nome,cognome,telefono. */
+public String toRiga() {
+    return nome + "," + cognome + "," + telefono;
+}
+
+/** Il contatto descritto da una riga CSV. */
+public static Contatto daRiga(String riga) {
+    String[] campi = riga.split(",");
+    if (campi.length != 3) {
+        throw new IllegalArgumentException(
+                "riga non valida: " + riga);
+    }
+    return new Contatto(campi[0], campi[1], campi[2]);
+}
+\end{lstlisting}
+
+\column{0.42\textwidth}
+\footnotesize
+\begin{itemize}\itemsep=4pt
+    \item \textbf{due rappresentazioni come testo}, per due lettori: \texttt{toString} per una persona, \texttt{toRiga} per il file, che deve poter essere riletto: per questo i campi sono separati da una virgola e senza spazi
+    \item \texttt{daRiga} è \texttt{static} (lezione~6): si chiama \texttt{Contatto.daRiga(riga)} e restituisce un contatto \textbf{nuovo}; i tre pezzi di \texttt{split} vanno al costruttore nell'ordine della riga
+    \item una riga con due campi, o con quattro, non è un contatto: \texttt{IllegalArgumentException} (lezione~10), non controllata, con la riga nel messaggio: il file è sbagliato, e il programma deve dirlo
+    \item \texttt{Contatto} \textbf{non apre file}: legge e scrive una \texttt{String}; chi apre il file è il client (\texttt{ProvaContatto}, poi \texttt{Rubrica})
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Commentiamo insieme -- \texttt{ProvaContatto.java}}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static void main(String[] args)
+        throws FileNotFoundException {
+    Contatto a = new Contatto("Anna", "Russo",
+            "3331234567");
+    Contatto b = new Contatto("Luca", "Russo",
+            "0812345678");
+    System.out.println(a.compareTo(b));
+    System.out.println(a.toRiga());
+    String nome = "prova.csv";
+    try (PrintWriter out = new PrintWriter(nome)) {
+        out.println(a.toRiga());
+        out.println(b.toRiga());
+    }
+    try (Scanner in = new Scanner(new File(nome))) {
+        while (in.hasNextLine()) {
+            Contatto c = Contatto.daRiga(in.nextLine());
+            System.out.println(c);
+        }
+    }
+}
+\end{lstlisting}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+-11
+Anna,Russo,3331234567
+Russo Anna: 3331234567
+Russo Luca: 0812345678
+\end{lstlisting}
+
+\column{0.4\textwidth}
+\footnotesize
+\textbf{Rispondiamo insieme:}
+\begin{enumerate}\itemsep=4pt
+    \item perché \texttt{telefono} è una \texttt{String} e non un \texttt{int}? Che cosa succederebbe a \texttt{0812345678} in un \texttt{int}?
+    \item \texttt{a.compareTo(b)} dà \texttt{-11}: da dove viene questo numero?
+    \item se in \texttt{prova.csv} una riga fosse \texttt{Anna,Russo}, che cosa succederebbe nel secondo \texttt{try}? Il programma terminerebbe?
+    \item perché il \texttt{main} dichiara \texttt{throws FileNotFoundException}, ma non \texttt{IllegalArgumentException}?
+    \item se al posto del primo \texttt{try} scrivessimo \texttt{PrintWriter out = new PrintWriter(nome);} seguito dai due \texttt{println}, senza \texttt{close}, che cosa stamperebbe il secondo \texttt{try}?
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Insieme, passo passo (30 min) -- il problema}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\footnotesize
+\textbf{Il problema.} Vogliamo la classe \texttt{Rubrica}: i contatti stanno in una \textbf{lista concatenata} di \texttt{Nodo<Contatto>} (la classe della lezione~12), sempre \textbf{in ordine} secondo \texttt{compareTo}; la rubrica si \textbf{carica} da un file CSV e si \textbf{salva} su un file CSV. Il programma di prova \texttt{ProvaRubrica} è già scritto: carica \texttt{rubrica.csv}, che non è in ordine, stampa, aggiunge un contatto, salva su \texttt{ordinata.csv} e ricarica il file salvato in una seconda rubrica.
+
+\vspace{0.1cm}
+\textbf{Le regole}
+\begin{itemize}\itemsep=2pt
+    \item \texttt{aggiungi(Contatto c)} mette \texttt{c} al posto giusto con \textbf{un solo scorrimento}; a parità di \texttt{compareTo} va dopo quelli già presenti
+    \item \texttt{carica(String nomeFile)} aggiunge i contatti del file, uno per riga, con \texttt{Contatto.daRiga}; \texttt{salva(String nomeFile)} scrive tutti i contatti in ordine, uno per riga, con \texttt{toRiga}
+    \item \texttt{size()} dice quanti sono; \texttt{toString} dà un contatto per riga, con \texttt{toString} di \texttt{Contatto}
+    \item i file si aprono con il try-with-resources; se un file manca, \texttt{FileNotFoundException} è \textbf{rimandata al chiamante}
+\end{itemize}
+
+\column{0.42\textwidth}
+\MermaidAdjustBoxOpts{max width=\linewidth,max height=0.55\textheight,center}
+\begin{mermaid}
+---
+config:
+  themeVariables:
+    fontSize: 20px
+  flowchart:
+    nodeSpacing: 14
+    rankSpacing: 30
+    wrappingWidth: 600
+---
+flowchart TB
+  P["<b>ProvaRubrica.java</b><br/>già scritto"]
+  R["<b>Rubrica.java</b><br/>da scrivere"]
+  C["<b>Contatto.java</b><br/>già scritta"]
+  N["<b>Nodo.java</b><br/>già scritto"]
+  F["<b>rubrica.csv</b><br/>Anna,Russo,3331234567<br/>Luca,Verde,0812345678<br/>Sara,Esposito,3391234567<br/>Mario,Annunziata,3356677889"]
+  P -- "usa" --> R
+  R -- "usa" --> C
+  R -- "usa" --> N
+  R -- "legge e scrive" --> F
+  style P fill:#dcfce7,stroke:#15803d
+  style C fill:#dcfce7,stroke:#15803d
+  style N fill:#dcfce7,stroke:#15803d
+  style F fill:#fef3c7,stroke:#b45309
+  style R fill:#fef3c7,stroke:#b45309
+\end{mermaid}
+\MermaidAdjustBoxOpts{max width=0.95\linewidth,max height=0.62\textheight,center}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Insieme, passo passo -- \texttt{ProvaRubrica.java}}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static void main(String[] args)
+        throws FileNotFoundException {
+    Rubrica r = new Rubrica();
+    r.carica("rubrica.csv");
+    System.out.print(r);
+    System.out.println("contatti: " + r.size());
+    r.aggiungi(new Contatto("Marco", "Esposito",
+            "3471122334"));
+    r.salva("ordinata.csv");
+    Rubrica copia = new Rubrica();
+    copia.carica("ordinata.csv");
+    System.out.print(copia);
+    System.out.println("contatti: " + copia.size());
+    try {
+        copia.carica("manca.csv");
+    } catch (FileNotFoundException e) {
+        System.out.println(e.getMessage());
+    }
+}
+\end{lstlisting}
+
+\column{0.44\textwidth}
+{\footnotesize L'output atteso:}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+Annunziata Mario: 3356677889
+Esposito Sara: 3391234567
+Russo Anna: 3331234567
+Verde Luca: 0812345678
+contatti: 4
+Annunziata Mario: 3356677889
+Esposito Marco: 3471122334
+Esposito Sara: 3391234567
+Russo Anna: 3331234567
+Verde Luca: 0812345678
+contatti: 5
+manca.csv (No such file or directory)
+\end{lstlisting}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item \texttt{rubrica.csv} \textbf{deve esserci}: il \texttt{main} dichiara l'eccezione, e se manca il programma termina; \texttt{manca.csv} invece è un caso previsto, e si cattura
+    \item \texttt{print}, non \texttt{println}: il \texttt{toString} della rubrica finisce già con un fine riga
+    \item Marco Esposito \textbf{prima} di Sara Esposito: a parità di cognome decide il nome
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Insieme, passo passo -- le decisioni}
+\begin{columns}[T]
+\column{0.66\textwidth}
+\footnotesize
+\textbf{Prima di scrivere il codice, decidiamo insieme:}
+\begin{enumerate}\itemsep=2pt
+    \item \textbf{lo stato?} \textrightarrow{} \texttt{testa}, il primo nodo (\texttt{null} se vuota), come in \texttt{ListaConcatenata}, più \texttt{quanti}, per non scorrere la lista a ogni \texttt{size()}
+    \item \textbf{dove va \texttt{c}?} \textrightarrow{} dopo l'ultimo nodo con dato \textbf{non maggiore} di \texttt{c}: due riferimenti avanzano insieme, \texttt{prima} e \texttt{temp}, fino a quando \texttt{temp} diventa \texttt{null} o il suo dato supera \texttt{c}; \texttt{q} va fra i due. Con \texttt{<= 0} un contatto uguale va \textbf{dopo}
+    \item \textbf{e se va in testa?} \textrightarrow{} \texttt{prima} è rimasta \texttt{null}: lista vuota, o \texttt{c} più piccolo di tutti; \texttt{testa = q}. Altrimenti \texttt{prima.prossimo = q}. \texttt{q.prossimo = temp} vale in entrambi i casi
+    \item \textbf{\texttt{carica}?} \textrightarrow{} uno \texttt{Scanner} nel try-with-resources; per ogni riga \texttt{aggiungi(Contatto.daRiga(in.nextLine()))}: la rubrica resta in ordine qualunque sia l'ordine del file
+    \item \textbf{\texttt{salva} e \texttt{toString}?} \textrightarrow{} lo scorrimento con \texttt{temp} della lezione~12: uno scrive \texttt{toRiga} sul \texttt{PrintWriter}, l'altro accoda \texttt{toString} e \texttt{"\textbackslash n"} a una stringa
+    \item \textbf{le eccezioni?} \textrightarrow{} \texttt{carica} e \texttt{salva} dichiarano \texttt{throws FileNotFoundException}: se un file manca decide il client. Una riga non valida solleva \texttt{IllegalArgumentException} da \texttt{daRiga}: non la catturiamo, il file va corretto
+\end{enumerate}
+
+\column{0.34\textwidth}
+\MermaidAdjustBoxOpts{max width=\linewidth,max height=0.45\textheight,center}
+\begin{mermaid}
+classDiagram
+  class Rubrica {
+    -testa : Nodo~Contatto~
+    -quanti : int
+    +Rubrica()
+    +size() int
+    +aggiungi(Contatto)
+    +carica(String)
+    +salva(String)
+    +toString() String
+  }
+\end{mermaid}
+\MermaidAdjustBoxOpts{max width=0.95\linewidth,max height=0.62\textheight,center}
+\footnotesize
+\texttt{Rubrica} non implementa un'interfaccia: i suoi metodi non hanno \texttt{@Override}, tranne \texttt{toString} (lezione~8).
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Una possibile soluzione (1/2) -- lo stato e \texttt{aggiungi}}
+\begin{columns}[T]
+\column{0.46\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public class Rubrica {
+
+    private Nodo<Contatto> testa;
+    private int quanti;
+
+    public Rubrica() {
+        testa = null;
+        quanti = 0;
+    }
+
+    public int size() {
+        return quanti;
+    }
+\end{lstlisting}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item \texttt{Nodo<Contatto>}: il nodo generico della lezione~12 con l'argomento di tipo generico \texttt{Contatto}; \texttt{Nodo.java} sta nella stessa cartella
+\end{itemize}
+
+\column{0.54\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+/** Inserisce c al posto giusto. */
+public void aggiungi(Contatto c) {
+    Nodo<Contatto> q = new Nodo<>(c);
+    Nodo<Contatto> prima = null;   // ultimo <= c
+    Nodo<Contatto> temp = testa;
+    while (temp != null
+            && temp.dato.compareTo(c) <= 0) {
+        prima = temp;
+        temp = temp.prossimo;
+    }
+    q.prossimo = temp;   // primo > c, o null
+    if (prima == null) {
+        testa = q;   // in testa
+    } else {
+        prima.prossimo = q;   // dopo prima
+    }
+    quanti++;
+}
+\end{lstlisting}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item l'\texttt{\&\&} non valuta \texttt{temp.dato} quando \texttt{temp} è \texttt{null} (lezione~6): nessuna \texttt{NullPointerException} in fondo alla lista
+    \item dopo il \texttt{while}, \texttt{q} va fra \texttt{prima} e \texttt{temp}: prima si aggancia \texttt{q} a \texttt{temp}, poi \texttt{prima} a \texttt{q}; l'ordine conta, come nell'inserimento in testa (lezione~12)
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Una possibile soluzione (2/2) -- \texttt{carica}, \texttt{salva}, \texttt{toString}}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+/** Aggiunge i contatti del file CSV, uno per riga. */
+public void carica(String nomeFile)
+        throws FileNotFoundException {
+    try (Scanner in = new Scanner(new File(nomeFile))) {
+        while (in.hasNextLine()) {
+            aggiungi(Contatto.daRiga(in.nextLine()));
+        }
+    }
+}
+
+/** Scrive tutti i contatti sul file CSV, in ordine. */
+public void salva(String nomeFile)
+        throws FileNotFoundException {
+    try (PrintWriter out = new PrintWriter(nomeFile)) {
+        Nodo<Contatto> temp = testa;
+        while (temp != null) {
+            out.println(temp.dato.toRiga());
+            temp = temp.prossimo;
+        }
+    }
+}
+\end{lstlisting}
+
+\column{0.4\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+/** Un contatto per riga. */
+@Override
+public String toString() {
+    String s = "";
+    Nodo<Contatto> temp = testa;
+    while (temp != null) {
+        s += temp.dato + "\n";
+        temp = temp.prossimo;
+    }
+    return s;
+}
+\end{lstlisting}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item \texttt{carica} non sa quanti contatti ci sono: \texttt{hasNextLine} lo scopre riga per riga; ogni riga passa per \texttt{daRiga} e poi per \texttt{aggiungi}
+    \item \texttt{salva} crea il file (o lo svuota) e scrive una riga per nodo: il file salvato è \textbf{già in ordine}
+    \item il try-with-resources chiude il file anche se \texttt{daRiga} solleva un'eccezione a metà lettura
+    \item \texttt{temp.dato + "\textbackslash n"}: la concatenazione chiama il \texttt{toString} di \texttt{Contatto} (lezione~8)
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\section{Wrap-up}
+
+\begin{frame}{Il corso in una pagina: tredici lezioni}
+\begin{center}
+\renewcommand{\arraystretch}{1.0}
+\scriptsize
+\begin{tabular}{|c|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{9.8cm}|}
+\hline
+\textbf{L.} & \textbf{Tema} & \textbf{Da sapere} \\
+\hline
+1 & Java e la JVM, \texttt{HelloWorld} & classe e \texttt{main}; \texttt{javac} e \texttt{java}; \texttt{Scanner}, \texttt{printf}; metodi \texttt{static} \\
+\hline
+2 & Tipi, riferimenti, \texttt{String} & stack e heap; primitivi e riferimenti, \texttt{null}; \texttt{==} ed \texttt{equals}; i metodi di \texttt{String} \\
+\hline
+3 & Metodi, overloading, array & passaggio per valore; overloading; array 1D e 2D, for potenziato \\
+\hline
+4 & Casting, wrapper, \texttt{Arrays}, modularità & cast; \texttt{char} e Unicode; \texttt{Integer}, \texttt{Character}; \texttt{Arrays}; varargs; moduli e client \\
+\hline
+5 & Concetti OO, classi & ADT; classe, oggetto, UML; variabili \texttt{private}, costruttori, \texttt{get}/\texttt{set}, predicati; alias \\
+\hline
+6 & \texttt{this}, \texttt{static}, \texttt{final} & \texttt{this}; \texttt{equals} nella classe; membri \texttt{static}, costanti; classi immutabili, privacy leak \\
+\hline
+7 & Ereditarietà, polimorfismo & \texttt{extends}, \texttt{super}, \texttt{protected}, \texttt{@Override}; upcasting, binding dinamico, downcasting; \texttt{abstract} \\
+\hline
+8 & \texttt{Object}, \texttt{clone}, relazioni & \texttt{toString}, \texttt{equals(Object)} e \texttt{hashCode}, \texttt{instanceof}; \texttt{clone}, copia profonda; composizione e aggregazione \\
+\hline
+9 & Interfacce, package & \texttt{interface}, \texttt{implements}, l'interfaccia come tipo, \texttt{default}; \texttt{package}, \texttt{import}, visibilità \\
+\hline
+10 & Eccezioni, ricorsione & \texttt{try}/\texttt{catch}/\texttt{finally}, \texttt{throw}, \texttt{throws}, controllate e non; eccezioni nostre; caso base e ricorsivo \\
+\hline
+11 & Ricerca binaria, generici & invariante; \texttt{<T>}, classi e metodi generici, vincoli \texttt{extends}, \texttt{?} \\
+\hline
+12 & \texttt{Comparable}, collezioni, ADT & \texttt{compareTo}, \texttt{Comparator}, \texttt{Arrays.sort}; pila e coda; il nodo e la lista concatenata \\
+\hline
+13 & File di testo & stream; \texttt{PrintWriter}, \texttt{Scanner} su file, \texttt{BufferedReader}; \texttt{IOException}; try-with-resources \\
+\hline
+\end{tabular}
+\end{center}
+\end{frame}
+
+% ========================================================================
+\begin{frame}{Riepilogo: cosa abbiamo trattato}
+\footnotesize
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{6.4cm}|>{\raggedright\arraybackslash}p{7.4cm}|}
+\hline
+\textbf{Concetto (unità)} & \textbf{Dove compare oggi} \\
+\hline
+Gli stream, gli stream standard; file di testo e file binari, stream di caratteri e di byte (U25) & \texttt{System.in}, \texttt{System.out}, \texttt{System.err}; la tabella del valore \texttt{2000000000}; oggi solo caratteri \\
+\hline
+Scrivere: \texttt{PrintWriter}, apertura e chiusura, il buffer; \texttt{FileWriter} e l'append (U25) & \texttt{ScriviNumeri}, \texttt{SenzaClose} (il file vuoto), \texttt{Aggiungi} \\
+\hline
+Leggere: \texttt{Scanner} su un \texttt{File}, \texttt{hasNext...}; \texttt{nextLine} e \texttt{String.split}, il formato CSV (U25, U12) & \texttt{LeggiNumeri}, \texttt{MediaVoti}; \texttt{Contatto.daRiga} \\
+\hline
+\texttt{FileNotFoundException} e \texttt{IOException}: controllate, cattura o dichiara (U25, U19) & \texttt{Apri}; i \texttt{throws} dei \texttt{main}; il \texttt{catch} di \texttt{ProvaRubrica} \\
+\hline
+\texttt{FileReader} e \texttt{BufferedReader}: \texttt{readLine} fino a \texttt{null} (U25) & \texttt{Numera}, \texttt{Copia} \\
+\hline
+Chiudere sempre: \texttt{finally} e il try-with-resources (U25, U19) & \texttt{ConFinally}, \texttt{LeggiNumeri} versione 2; \texttt{ProvaContatto}, \texttt{Rubrica} \\
+\hline
+Tutto insieme: classe immutabile, \texttt{Comparable}, lista concatenata ordinata, eccezioni, file (U10, U23, U24, U19, U25) & \texttt{Contatto}, \texttt{Rubrica} \\
+\hline
+\end{tabular}
+\end{center}
+\end{frame}
+
+% ========================================================================
+\begin{frame}{Homework 13}
+\footnotesize\setlength{\parskip}{0pt}
+Tre esercizi sui file di testo, ciascuno con il suo programma di prova, nella cartella \texttt{homework/}. I file si aprono sempre con il try-with-resources; i metodi dichiarano le eccezioni dei file, tranne dove è detto diversamente.
+\begin{enumerate}\itemsep=4pt
+    \item \textbf{\texttt{Testi.java}} (con \texttt{ProvaTesti.java}): un modulo che legge con \texttt{Scanner}. \texttt{righe(nomeFile)} restituisce quante righe ha il file; \texttt{parole(nomeFile)} quante parole, cioè sequenze di caratteri separate da spazi (\texttt{hasNext} e \texttt{next}); \texttt{piuLunga(nomeFile)} la riga più lunga, o la stringa vuota se il file è vuoto. \texttt{ProvaTesti} li prova su un file \texttt{righe.txt} di quattro righe scritto con VS Code, poi chiama \texttt{righe} su un file che non c'è e cattura \texttt{FileNotFoundException}, stampandone il messaggio.
+    \item \textbf{\texttt{Misure.java}} (con \texttt{ProvaMisure.java}): un modulo che legge con \texttt{BufferedReader} un file CSV di temperature, una riga per giorno nella forma \texttt{lunedi,21.5}. \texttt{media(nomeFile)} restituisce la media delle temperature (\texttt{split} e \texttt{Double.parseDouble}; se il file non ha righe, \texttt{IllegalArgumentException}); \texttt{sopraMedia(ingresso, uscita)} copia nel secondo file, con \texttt{PrintWriter}, solo le righe con temperatura maggiore della media, e restituisce quante sono. \texttt{ProvaMisure} li prova su \texttt{misure.csv} con cinque giorni e scrive \texttt{calde.csv}.
+    \item \textbf{\texttt{Diario.java}} (con \texttt{ProvaDiario.java}): un modulo per un diario con una nota per riga. \texttt{aggiungi(nomeFile, nota)} aggiunge la nota in fondo al file con \texttt{FileWriter} in append, senza perdere le note precedenti; \texttt{quante(nomeFile)} restituisce il numero di note, e \texttt{0} se il file non esiste ancora: è l'unico metodo che \textbf{cattura} \texttt{FileNotFoundException}; \texttt{stampa(nomeFile)} stampa le note, ciascuna con il suo numero davanti (\texttt{1: studiare i file}). \texttt{ProvaDiario} stampa quante note ci sono in \texttt{diario.txt}, aggiunge una nota per ogni argomento della riga di comando e ristampa il diario: eseguitelo più volte.
+\end{enumerate}
+\end{frame}
+
+% ========================================================================
+\begin{frame}
+\begin{center}
+{\Huge Domande?}\\[2em]
+{\normalsize \href{mailto:mattia.fonisto@unina.it}{\texttt{mattia.fonisto@unina.it}}}
+\end{center}
+\end{frame}
+
+\end{document}

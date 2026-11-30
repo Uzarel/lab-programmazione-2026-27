@@ -26,7 +26,8 @@ Lezioni il **martedì**, 2 ore, fino al 15 dicembre 2026 (8 dicembre festivo).
 | 10 | 10 nov | Eccezioni e ricorsione | U19, U21 | [PDF](https://github.com/Uzarel/lab-programmazione-2026-27/blob/main/lezioni/L10/lezione.pdf) | [tex](https://github.com/Uzarel/lab-programmazione-2026-27/blob/main/lezioni/L10/lezione.tex) | [cartella](https://github.com/Uzarel/lab-programmazione-2026-27/tree/main/lezioni/L10/esercizi) |
 | 11 | 17 nov | Ricerca binaria, tipi generici | U20, U22 | [PDF](https://github.com/Uzarel/lab-programmazione-2026-27/blob/main/lezioni/L11/lezione.pdf) | [tex](https://github.com/Uzarel/lab-programmazione-2026-27/blob/main/lezioni/L11/lezione.tex) | [cartella](https://github.com/Uzarel/lab-programmazione-2026-27/tree/main/lezioni/L11/esercizi) |
 | 12 | 24 nov | API `Comparable`/`Comparator`, collezioni e ADT | U23, U24 | [PDF](https://github.com/Uzarel/lab-programmazione-2026-27/blob/main/lezioni/L12/lezione.pdf) | [tex](https://github.com/Uzarel/lab-programmazione-2026-27/blob/main/lezioni/L12/lezione.tex) | [cartella](https://github.com/Uzarel/lab-programmazione-2026-27/tree/main/lezioni/L12/esercizi) |
-| 13 | TBD | File di testo, ripasso e simulazione d'esame | U25 | — | — | — |
+| 13 | TBD | File di testo e ripasso | U25 | — | — | — |
+| — | TBD | Simulazione della prova d'esame | — | — | — | — |
 
 I link aprono i file su GitHub: per i PDF c'è il pulsante **Download** in alto a destra. Le righe con «TBD» (To Be Defined) vengono riempite man mano che le lezioni si svolgono. L'ordine degli argomenti resta quello del programma: le lezioni di recupero saranno inserite nel calendario appena fissate.
 

@@ -1,0 +1,450 @@
+% ============================================================================
+%  Laboratorio di Programmazione -- Simulazione della prova d'esame, parte 1
+%  30 domande a risposta multipla: 20 di teoria, 10 su frammenti di codice.
+%  Compilare con:  pdflatex Simulazione_Teoria.tex
+%  Per il PDF con le risposte:
+%    pdflatex -jobname=Simulazione_Teoria_Soluzioni "\def\consoluzioni{1}\input{Simulazione_Teoria.tex}"
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[italian,provide=*]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[left=2cm,right=2cm,top=1.6cm,bottom=1.8cm]{geometry}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+
+\definecolor{unibl}{RGB}{0,51,102}
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true,
+        frame=single, framesep=3pt, showstringspaces=false,
+        aboveskip=4pt, belowskip=4pt}
+\pagestyle{plain}
+\setlength{\parindent}{0pt}
+
+\newcounter{dom}
+% Una domanda: il testo, poi le quattro risposte. Non si spezza fra due pagine.
+\newenvironment{domanda}{\par\addvspace{0.7em}\noindent\begin{minipage}{\linewidth}\stepcounter{dom}\textbf{\thedom.}\ }{\end{minipage}\par}
+\newcommand{\risposte}[4]{%
+  \begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2.2em,itemsep=0pt,parsep=0pt,topsep=2pt]
+    \item #1 \item #2 \item #3 \item #4
+  \end{enumerate}}
+% Quattro risposte brevi su una riga sola
+\newcommand{\risposteriga}[4]{\par\vspace{2pt}\hspace{0.6em}%
+  \textbf{A)}~#1\hfill\textbf{B)}~#2\hfill\textbf{C)}~#3\hfill\textbf{D)}~#4\hspace{2em}\par}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries\color{unibl} SIMULAZIONE DELLA PROVA D'ESAME -- PARTE 1}\\[0.3em]
+{\Large\bfseries Laboratorio di Programmazione}\\[0.3em]
+{\large \ifdefined\consoluzioni Domande di teoria: le risposte\else Domande di teoria\fi}\\[0.6em]
+\textbf{Tempo a disposizione:} 60 minuti \qquad \textbf{Punteggio massimo:} 30 punti
+\end{center}
+
+\ifdefined\consoluzioni
+% ============================================================================
+\section*{Le risposte}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|c|c||c|c||c|c||c|c||c|c||c|c|}
+\hline
+1 & B & 6 & D & 11 & C & 16 & B & 21 & C & 26 & C \\
+\hline
+2 & C & 7 & B & 12 & B & 17 & A & 22 & B & 27 & A \\
+\hline
+3 & A & 8 & D & 13 & A & 18 & D & 23 & A & 28 & D \\
+\hline
+4 & C & 9 & A & 14 & D & 19 & B & 24 & D & 29 & B \\
+\hline
+5 & A & 10 & C & 15 & C & 20 & D & 25 & B & 30 & C \\
+\hline
+\end{tabular}
+\end{center}
+
+\section*{Perché}
+\begin{enumerate}[itemsep=2pt,leftmargin=2.2em]
+    \item \textbf{B} -- \texttt{javac} traduce il sorgente in bytecode, uguale su ogni sistema; lo esegue la JVM (lezione 1).
+    \item \textbf{C} -- \texttt{args} contiene solo ciò che segue il nome della classe, e sempre come \texttt{String} (lezione 1).
+    \item \textbf{A} -- \texttt{null} è il riferimento che non porta a nessun oggetto; la stringa vuota è invece un oggetto (lezione 2).
+    \item \textbf{C} -- \texttt{==} confronta i riferimenti; il contenuto si confronta con \texttt{equals} (lezione 2).
+    \item \textbf{A} -- stesso nome, parametri diversi; il tipo di risultato da solo non basta (lezione 3).
+    \item \textbf{D} -- dal wrapper al primitivo è unboxing; il verso opposto è autoboxing (lezione 4).
+    \item \textbf{B} -- il client usa ciò che è \texttt{public} e non dipende da come il modulo è realizzato (lezione 4).
+    \item \textbf{D} -- le altre risposte descrivono ereditarietà, polimorfismo e contenimento (lezione 5).
+    \item \textbf{A} -- il costruttore senza argomenti è fornito da Java solo se la classe non ne dichiara nessuno (lezione 5).
+    \item \textbf{C} -- una variabile \texttt{static} appartiene alla classe: una sola copia per tutti gli oggetti (lezione 6).
+    \item \textbf{C} -- tutto \texttt{private final}, nessun \texttt{set}; i metodi che ``modificano'' restituiscono un oggetto nuovo (lezione 6).
+    \item \textbf{B} -- binding dinamico: conta la classe dell'oggetto, non il tipo del riferimento (lezione 7).
+    \item \textbf{A} -- niente \texttt{new}, ma riferimenti, array e parametri di quel tipo sono leciti (lezione 7).
+    \item \textbf{D} -- con un altro tipo di parametro si scrive un overload, e resta in uso la versione di \texttt{Object}, che confronta i riferimenti (lezione 8).
+    \item \textbf{C} -- un'interfaccia non ha stato né costruttori e non si istanzia; la possono implementare quante classi si vuole (lezione 9).
+    \item \textbf{B} -- senza modificatore la visibilità è quella di package (lezione 9).
+    \item \textbf{A} -- ``cattura o dichiara''; le non controllate estendono \texttt{RuntimeException} (lezione 10).
+    \item \textbf{D} -- senza ordine non si può scartare metà dell'array a ogni passo; le ripetizioni sono ammesse (lezione 11).
+    \item \textbf{B} -- per i primitivi si usano i wrapper, con l'autoboxing (lezione 11).
+    \item \textbf{D} -- i caratteri passano per un buffer e arrivano al file quando è pieno o alla \texttt{close()} (lezione 13).
+    \item \textbf{C} -- le \texttt{String} sono immutabili: \texttt{toUpperCase} restituisce una stringa nuova, \texttt{a} non cambia; \texttt{"ciao"} e \texttt{"CIAO"} non sono uguali (lezione 2).
+    \item \textbf{B} -- passaggio per valore: \texttt{x} è una copia di \texttt{n}; di \texttt{w} si copia il riferimento, quindi l'array è lo stesso (lezione 3).
+    \item \textbf{A} -- fra due \texttt{int} la divisione è intera; con il cast \texttt{7.0 / 2}; \texttt{(int) 3.9} tronca (lezione 4).
+    \item \textbf{D} -- \texttt{d = c} crea un alias: un solo oggetto, incrementato tre volte (lezione 5).
+    \item \textbf{B} -- \texttt{emessi} è una sola per tutti: vale 1 quando nasce \texttt{a}, 2 quando nasce \texttt{b}; \texttt{numero} è di ciascun oggetto (lezione 6).
+    \item \textbf{C} -- \texttt{parla} è ereditato, ma \texttt{verso()} è chiamato sull'oggetto, che è un \texttt{Cane} (lezione 7).
+    \item \textbf{A} -- il costruttore di \texttt{B} chiama per prima cosa quello di \texttt{A}, anche senza scrivere \texttt{super()} (lezione 7).
+    \item \textbf{D} -- la divisione solleva l'eccezione: \texttt{b} è saltato, parte il \texttt{catch}, poi il \texttt{finally}, poi il programma prosegue (lezione 10).
+    \item \textbf{B} -- $4 + 3 + 2 + 1 + 0$ (lezione 10).
+    \item \textbf{C} -- LIFO: esce 3, entra 4; poi escono 4 e 2 (lezione 12).
+\end{enumerate}
+
+\else
+% ============================================================================
+Trenta domande: ogni domanda ha \textbf{una sola} risposta corretta, che vale 1 punto; una risposta sbagliata o mancante vale 0. Le domande 1--20 sono di teoria; nelle domande 21--30 si chiede che cosa stampa un frammento di codice, che compila ed esegue senza errori salvo dove una risposta dice il contrario.
+
+\section*{Teoria}
+
+\begin{domanda}
+Che cosa produce il comando \texttt{javac} a partire da un file \texttt{.java}?
+\risposte{Un programma eseguibile, specifico per il sistema operativo su cui si compila}
+         {Un file \texttt{.class} con il bytecode, che viene eseguito dalla JVM}
+         {Nulla: controlla solo che il programma non contenga errori}
+         {Un file di testo con il programma tradotto in linguaggio C}
+\end{domanda}
+
+\begin{domanda}
+Un programma è lanciato con il comando \texttt{java Somma 3 4}. Che cosa contiene il parametro \texttt{args} di \texttt{main}?
+\risposte{Un array di due \texttt{int}: \texttt{3} e \texttt{4}}
+         {Un array di tre \texttt{String}: \texttt{"Somma"}, \texttt{"3"} e \texttt{"4"}}
+         {Un array di due \texttt{String}: \texttt{"3"} e \texttt{"4"}}
+         {Una sola \texttt{String}: \texttt{"3 4"}}
+\end{domanda}
+
+\begin{domanda}
+Dopo l'istruzione \texttt{String t = null;} che cosa contiene la variabile \texttt{t}?
+\risposte{Il riferimento che non porta a nessun oggetto}
+         {Il riferimento a una stringa vuota, di lunghezza 0}
+         {Un oggetto \texttt{String} non ancora inizializzato}
+         {Nulla: l'istruzione non compila}
+\end{domanda}
+
+\begin{domanda}
+\texttt{s} e \texttt{u} sono due variabili di tipo \texttt{String}, entrambe diverse da \texttt{null}. Quando l'espressione \texttt{s == u} vale \texttt{true}?
+\risposte{Quando le due stringhe hanno gli stessi caratteri}
+         {Quando le due stringhe hanno la stessa lunghezza}
+         {Quando le due variabili contengono il riferimento allo stesso oggetto}
+         {Ogni volta che \texttt{s.equals(u)} vale \texttt{true}}
+\end{domanda}
+
+\begin{domanda}
+Che cosa si intende per \emph{overloading}?
+\risposte{Definire nella stessa classe più metodi con lo stesso nome e parametri diversi per numero o tipo}
+         {Ridefinire in una sottoclasse un metodo ereditato, con la stessa intestazione}
+         {Definire due metodi con lo stesso nome e gli stessi parametri, ma con tipo di risultato diverso}
+         {Scrivere un metodo che richiama se stesso}
+\end{domanda}
+
+\begin{domanda}
+Date le istruzioni \texttt{Integer w = 5; int z = w;} come si chiama la conversione che avviene nella seconda?
+\risposte{Cast esplicito}
+         {Autoboxing}
+         {Overloading}
+         {Unboxing}
+\end{domanda}
+
+\begin{domanda}
+Che cosa si intende per \emph{information hiding} in un modulo?
+\risposte{Che i dati del modulo sono salvati su file in forma cifrata}
+         {Che il client vede l'interfaccia del modulo, cioè ciò che è \texttt{public}, e non il corpo, cioè ciò che è \texttt{private}}
+         {Che tutte le variabili del modulo sono dichiarate \texttt{final}}
+         {Che il modulo non può essere usato da classi di altri package}
+\end{domanda}
+
+\begin{domanda}
+Quale frase descrive l'\emph{incapsulamento}?
+\risposte{Una classe ne estende un'altra e ne eredita stato e metodi}
+         {La stessa chiamata di metodo esegue codice diverso secondo la classe dell'oggetto}
+         {Un oggetto ha fra le sue variabili di istanza il riferimento a un altro oggetto}
+         {Lo stato di un oggetto è \texttt{private} e il client lo usa solo attraverso i metodi \texttt{public}}
+\end{domanda}
+
+\begin{domanda}
+La classe \texttt{Punto} dichiara un solo costruttore, \texttt{Punto(int x, int y)}. Che cosa succede con l'istruzione \texttt{Punto p = new Punto();}?
+\risposte{Non compila: Java fornisce il costruttore senza argomenti solo se la classe non ne dichiara nessuno}
+         {Crea un punto con le coordinate uguali a 0}
+         {Compila, ma a tempo di esecuzione viene sollevata un'eccezione}
+         {Assegna a \texttt{p} il valore \texttt{null}}
+\end{domanda}
+
+\begin{domanda}
+Che cosa distingue una variabile \texttt{static} da una variabile di istanza?
+\risposte{Dopo la prima assegnazione non può più cambiare valore}
+         {È visibile soltanto dentro la classe in cui è dichiarata}
+         {Ne esiste una sola copia, che appartiene alla classe ed è condivisa da tutti gli oggetti}
+         {Può essere usata soltanto dai costruttori}
+\end{domanda}
+
+\begin{domanda}
+Che cos'è una classe \emph{immutabile}?
+\risposte{Una classe che non può avere sottoclassi}
+         {Una classe che ha soltanto metodi \texttt{static}}
+         {Una classe i cui oggetti non cambiano stato dopo la costruzione}
+         {Una classe che non può essere istanziata con \texttt{new}}
+\end{domanda}
+
+\begin{domanda}
+\texttt{Cerchio} estende \texttt{Forma} e ridefinisce il metodo \texttt{area()}. Dopo \texttt{Forma f = new Cerchio(2);} quale versione esegue la chiamata \texttt{f.area()}?
+\risposte{Quella di \texttt{Forma}, perché \texttt{f} è dichiarata di tipo \texttt{Forma}}
+         {Quella di \texttt{Cerchio}, perché conta la classe dell'oggetto: è il binding dinamico}
+         {Quella scelta dal compilatore in base al tipo del riferimento}
+         {Nessuna: la chiamata non compila senza un cast a \texttt{Cerchio}}
+\end{domanda}
+
+\begin{domanda}
+Che cosa è vero per una classe dichiarata \texttt{abstract}?
+\risposte{Non si può istanziare con \texttt{new}, ma si possono dichiarare variabili di quel tipo}
+         {Non può avere costruttori}
+         {Non può avere metodi con il corpo}
+         {Non può implementare un'interfaccia}
+\end{domanda}
+
+\begin{domanda}
+Perché il metodo \texttt{equals} di una classe \texttt{Persona} si ridefinisce con il parametro di tipo \texttt{Object} e non di tipo \texttt{Persona}?
+\risposte{Perché i parametri di tipo \texttt{Object} sono passati più velocemente}
+         {Perché una classe non può avere metodi con un parametro del proprio tipo}
+         {Perché \texttt{equals} è un metodo \texttt{static}}
+         {Perché con \texttt{Persona} si aggiungerebbe un metodo diverso (overload), e quello ereditato da \texttt{Object} continuerebbe a confrontare i riferimenti}
+\end{domanda}
+
+\begin{domanda}
+Che cosa è vero per un'interfaccia di Java?
+\risposte{Può avere variabili di istanza, purché \texttt{private}}
+         {Si istanzia con \texttt{new} come una classe}
+         {È un tipo: elenca le intestazioni dei metodi che ogni classe che la implementa deve definire}
+         {Può essere implementata da una sola classe}
+\end{domanda}
+
+\begin{domanda}
+Un metodo è dichiarato senza alcun modificatore di visibilità. Da dove è visibile?
+\risposte{Soltanto dalla classe in cui è dichiarato}
+         {Dalle classi dello stesso package}
+         {Dalle classi dello stesso package e da tutte le sottoclassi, anche di altri package}
+         {Da tutte le classi}
+\end{domanda}
+
+\begin{domanda}
+Che cosa comporta il fatto che un'eccezione sia \emph{controllata}?
+\risposte{Il compilatore obbliga chi può riceverla a catturarla con \texttt{try}/\texttt{catch} o a dichiararla con \texttt{throws}}
+         {Non può essere catturata: fa sempre terminare il programma}
+         {Viene sollevata soltanto dalla JVM, mai con \texttt{throw}}
+         {È una sottoclasse di \texttt{RuntimeException}}
+\end{domanda}
+
+\begin{domanda}
+Qual è la precondizione della ricerca binaria in un array?
+\risposte{L'array non deve contenere elementi ripetuti}
+         {La lunghezza dell'array deve essere una potenza di 2}
+         {L'array deve contenere numeri interi}
+         {L'array deve essere ordinato}
+\end{domanda}
+
+\begin{domanda}
+Data la classe generica \texttt{Scatola<T>}, perché non si può scrivere \texttt{Scatola<int>}?
+\risposte{Perché \texttt{int} è una parola riservata}
+         {Perché l'argomento di tipo generico deve essere un tipo riferimento: si scrive \texttt{Scatola<Integer>}}
+         {Perché una classe generica accetta soltanto \texttt{String}}
+         {Si può scrivere: è equivalente a \texttt{Scatola<Integer>}}
+\end{domanda}
+
+\begin{domanda}
+Un programma scrive alcune righe con un \texttt{PrintWriter} aperto su un file e termina senza chiamare \texttt{close()}. Che cosa può succedere?
+\risposte{Viene sollevata una \texttt{FileNotFoundException}}
+         {Il file viene cancellato dal disco}
+         {Nulla di diverso: ogni \texttt{println} scrive subito sul disco}
+         {I caratteri rimasti nel buffer non arrivano al file}
+\end{domanda}
+
+\section*{Che cosa stampa?}
+
+\begin{domanda}
+Che cosa stampa questo frammento?
+\begin{lstlisting}
+String a = "ciao";
+String b = a.toUpperCase();
+System.out.println(a + " " + b.length() + " " + a.equals(b));
+\end{lstlisting}
+\risposteriga{\texttt{CIAO 4 true}}{\texttt{CIAO 4 false}}{\texttt{ciao 4 false}}{\texttt{ciao 4 true}}
+\end{domanda}
+
+\begin{domanda}
+Che cosa stampa il \texttt{main}?
+\begin{lstlisting}
+public static void cambia(int x, int[] v) {
+    x = 10;
+    v[0] = 10;
+}
+
+public static void main(String[] args) {
+    int n = 1;
+    int[] w = { 1, 2 };
+    cambia(n, w);
+    System.out.println(n + " " + w[0]);
+}
+\end{lstlisting}
+\risposteriga{\texttt{10 10}}{\texttt{1 10}}{\texttt{1 1}}{\texttt{10 1}}
+\end{domanda}
+
+\begin{domanda}
+Che cosa stampa questo frammento?
+\begin{lstlisting}
+int p = 7;
+int q = 2;
+System.out.println(p / q + " " + (double) p / q + " " + (int) 3.9);
+\end{lstlisting}
+\risposteriga{\texttt{3 3.5 3}}{\texttt{3.5 3.5 4}}{\texttt{3 3.0 4}}{\texttt{3 3.5 4}}
+\end{domanda}
+
+\begin{domanda}
+Che cosa stampa il frammento in fondo?
+\begin{lstlisting}
+public class Contatore {
+    private int valore = 0;
+
+    public void incrementa() {
+        valore++;
+    }
+
+    public int getValore() {
+        return valore;
+    }
+}
+\end{lstlisting}
+\begin{lstlisting}
+Contatore c = new Contatore();
+Contatore d = c;
+d.incrementa();
+d.incrementa();
+c.incrementa();
+System.out.println(c.getValore() + " " + d.getValore());
+\end{lstlisting}
+\risposteriga{\texttt{1 2}}{\texttt{3 2}}{\texttt{1 3}}{\texttt{3 3}}
+\end{domanda}
+
+\begin{domanda}
+Che cosa stampa il frammento in fondo?
+\begin{lstlisting}
+public class Biglietto {
+    private static int emessi = 0;
+    private final int numero;
+
+    public Biglietto() {
+        emessi++;
+        numero = emessi;
+    }
+
+    public int getNumero() {
+        return numero;
+    }
+
+    public static int getEmessi() {
+        return emessi;
+    }
+}
+\end{lstlisting}
+\begin{lstlisting}
+Biglietto a = new Biglietto();
+Biglietto b = new Biglietto();
+System.out.println(a.getNumero() + " " + b.getNumero() + " " + Biglietto.getEmessi());
+\end{lstlisting}
+\risposteriga{\texttt{1 1 2}}{\texttt{1 2 2}}{\texttt{2 2 2}}{\texttt{1 2 1}}
+\end{domanda}
+
+\begin{domanda}
+Che cosa stampa il frammento in fondo?
+\begin{lstlisting}
+public class Animale {
+    public String verso() {
+        return "...";
+    }
+
+    public String parla() {
+        return "dico " + verso();
+    }
+}
+
+public class Cane extends Animale {
+    @Override
+    public String verso() {
+        return "bau";
+    }
+}
+\end{lstlisting}
+\begin{lstlisting}
+Animale a = new Cane();
+System.out.println(a.parla());
+\end{lstlisting}
+\risposte{\texttt{dico ...}}{\texttt{bau}}{\texttt{dico bau}}{Nulla: non compila, perché \texttt{Cane} non definisce \texttt{parla}}
+\end{domanda}
+
+\begin{domanda}
+Che cosa stampa l'istruzione \texttt{new B();}?
+\begin{lstlisting}
+public class A {
+    public A() {
+        System.out.print("A ");
+    }
+}
+
+public class B extends A {
+    public B() {
+        System.out.print("B ");
+    }
+}
+\end{lstlisting}
+\risposteriga{\texttt{A B}}{\texttt{B A}}{\texttt{B}}{\texttt{A}}
+\end{domanda}
+
+\begin{domanda}
+Che cosa stampa questo frammento?
+\begin{lstlisting}
+int zero = 0;
+try {
+    System.out.print("a ");
+    int r = 5 / zero;
+    System.out.print("b ");
+} catch (ArithmeticException e) {
+    System.out.print("c ");
+} finally {
+    System.out.print("d ");
+}
+System.out.println("e");
+\end{lstlisting}
+\risposteriga{\texttt{a b d e}}{\texttt{a c e}}{\texttt{a c}}{\texttt{a c d e}}
+\end{domanda}
+
+\begin{domanda}
+Che cosa stampa \texttt{System.out.println(f(4));}?
+\begin{lstlisting}
+public static int f(int n) {
+    if (n == 0) {
+        return 0;
+    }
+    return n + f(n - 1);
+}
+\end{lstlisting}
+\risposteriga{\texttt{4}}{\texttt{10}}{\texttt{24}}{\texttt{0}}
+\end{domanda}
+
+\begin{domanda}
+\texttt{Pila<T>} è l'interfaccia dell'ADT pila e \texttt{PilaLista<T>} una sua realizzazione. Che cosa stampa questo frammento?
+\begin{lstlisting}
+Pila<Integer> p = new PilaLista<>();
+p.push(1);
+p.push(2);
+p.push(3);
+p.pop();
+p.push(4);
+System.out.println(p.pop() + " " + p.pop());
+\end{lstlisting}
+\risposteriga{\texttt{4 3}}{\texttt{1 2}}{\texttt{4 2}}{\texttt{3 2}}
+\end{domanda}
+
+\fi
+\end{document}

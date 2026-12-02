@@ -1,0 +1,1220 @@
+% ============================================================================
+%  Laboratorio di Programmazione -- Lezione 14 (15 dicembre 2026)
+%  Compilare con:  pdflatex -shell-escape Lezione14_Ripasso_Simulazione.tex
+%  Richiede: mermaid.sty (nel progetto) + Mermaid CLI `mmdc` nel PATH
+%  NB: ogni frame che contiene codice (lstlisting) o un diagramma (mermaid)
+%      deve essere dichiarato [fragile].
+% ============================================================================
+\documentclass[10pt,aspectratio=169,xcolor={table}]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% `provide=*` carica la localizzazione italiana dai file .ini di babel: funziona anche
+% su installazioni TeX prive di texlive-lang-italian; con una TeX Live completa e`
+% equivalente al classico \usepackage[italian]{babel}.
+\usepackage[italian,provide=*]{babel}
+\usepackage[utf8]{inputenc}
+
+% Localizzazione dei nomi dei blocchi Beamer
+\uselanguage{italian}
+\languagepath{italian}
+\deftranslation[to=italian]{Definition}{Definizione}
+\deftranslation[to=italian]{Theorem}{Teorema}
+\deftranslation[to=italian]{Example}{Esempio}
+\deftranslation[to=italian]{Proof}{Dimostrazione}
+\deftranslation[to=italian]{Corollary}{Corollario}
+\deftranslation[to=italian]{Lemma}{Lemma}
+
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{mermaid}
+
+% Mermaid: sfondo trasparente e dimensione massima adatta a una slide 16:9
+\MermaidRendererOptions{-b transparent}
+\MermaidAdjustBoxOpts{max width=0.95\linewidth,max height=0.62\textheight,center}
+
+% Configurazione colori per il codice
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\definecolor{keywordblue}{rgb}{0.0,0.0,0.7}
+
+% Stile per snippet Java
+\lstdefinestyle{javastyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{keywordblue}\bfseries,
+    numberstyle=\scriptsize\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=none,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    aboveskip=0.6\medskipamount,
+    belowskip=0.6\medskipamount,
+    language=Java,
+    morekeywords={default},
+    literate={à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1
+             {ò}{{\`o}}1 {ù}{{\`u}}1 {È}{{\`E}}1
+}
+\lstset{style=javastyle}
+
+% Stile per righe di terminale e contenuto dei file
+\lstdefinestyle{shell}{
+    language=bash,
+    backgroundcolor=\color{black!85},
+    basicstyle=\ttfamily\footnotesize\color{white},
+    keywordstyle=\color{white},
+    stringstyle=\color{white},
+    commentstyle=\color{green!70},
+    numbers=none,
+    frame=none,
+    aboveskip=0.6\medskipamount,
+    belowskip=0.6\medskipamount,
+    showstringspaces=false
+}
+
+\title[Lezione 14 -- Ripasso e simulazione]{Lezione 14 -- Ripasso generale e simulazione della prova}
+\subtitle{il corso in una slide per lezione; una prova d'esame di un'ora, sugli argomenti fino ai package}
+\author[Mattia Fonisto]{Mattia Fonisto}
+\institute[Lab.\ di Programmazione]{Laboratorio di Programmazione -- Ingegneria Informatica, II anno\\
+           Università degli Studi di Napoli Federico II -- Sede di San Giovanni a Teduccio}
+\date{15 dicembre 2026}
+
+\begin{document}
+
+\frame{\titlepage}
+
+% ========================================================================
+\begin{frame}{Agenda della lezione (2h)}
+\begin{enumerate}
+    \item \textbf{Ripasso generale} \hfill (\emph{60 min})
+    \begin{itemize}
+        \item la mappa del corso
+        \item una scheda per lezione: il codice essenziale e le regole da ricordare
+    \end{itemize}
+    \item \textbf{Simulazione della prova} \hfill (\emph{60 min})
+    \begin{itemize}
+        \item come si svolge la prova d'esame; il testo della simulazione
+        \item un'ora di lavoro individuale, come nella seconda parte dell'esame
+        \item la soluzione
+    \end{itemize}
+\end{enumerate}
+\end{frame}
+
+% ========================================================================
+\section{Ripasso generale}
+
+\begin{frame}[fragile]{La mappa del corso}
+\MermaidAdjustBoxOpts{max width=\linewidth,max height=0.5\textheight,center}
+\begin{mermaid}
+---
+config:
+  themeVariables:
+    fontSize: 20px
+  flowchart:
+    nodeSpacing: 14
+    rankSpacing: 40
+    wrappingWidth: 600
+---
+flowchart LR
+  A["<b>A · Fondamenti</b><br/>L1–L4<br/>Java e JVM · tipi · String<br/>metodi · array · modularità"]
+  B["<b>B · Oggetti</b><br/>L5–L9<br/>classi · this/static · immutabilità<br/>ereditarietà · polimorfismo<br/>Object · interfacce · package"]
+  C["<b>C · Tecniche avanzate</b><br/>L10–L12<br/>eccezioni · ricorsione<br/>ricerca binaria · generici<br/>Comparable · pila, coda, lista"]
+  D["<b>D · File</b><br/>L13<br/>stream · file di testo<br/>try-with-resources"]
+  A --> B --> C --> D
+  style A fill:#dbeafe,stroke:#1d4ed8
+  style B fill:#dcfce7,stroke:#15803d
+  style C fill:#fef3c7,stroke:#b45309
+  style D fill:#fce7f3,stroke:#be185d
+\end{mermaid}
+\MermaidAdjustBoxOpts{max width=0.95\linewidth,max height=0.62\textheight,center}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item \textbf{A}: scrivere programmi con dati e metodi \texttt{static}, e dividerli in moduli
+    \item \textbf{B}: progettare classi, metterle in relazione (ereditarietà, contenimento, interfacce) e organizzarle in package
+    \item \textbf{C} e \textbf{D}: gli strumenti che servono ai programmi veri: errori, algoritmi, strutture dati, file
+    \item \textbf{la prova}: le domande di teoria riguardano tutto il corso; il programma da scrivere i blocchi A e B, \textbf{fino ai package} (lezioni 1--9)
+\end{itemize}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 1 -- Java, la JVM, il primo programma}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+import java.util.Scanner;
+
+public class Somma {
+
+    public static int somma(int a, int b) {
+        return a + b;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int x = in.nextInt();
+        int y = in.nextInt();
+        System.out.printf("%d + %d = %d%n",
+                x, y, somma(x, y));
+    }
+}
+\end{lstlisting}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+$ javac Somma.java
+$ java Somma
+3 4
+3 + 4 = 7
+\end{lstlisting}
+
+\column{0.46\textwidth}
+\footnotesize
+\textbf{Definizioni}
+\begin{itemize}\itemsep=2pt
+    \item {\color{blue!55!black}\textbf{bytecode}}: il codice intermedio che \texttt{javac} produce dal sorgente (\texttt{.class}), uguale su ogni sistema
+    \item {\color{blue!55!black}\textbf{JVM}}: il programma che esegue il bytecode; ce n'è una per ogni sistema
+    \item {\color{blue!55!black}\textbf{\texttt{main}}}: il metodo da cui parte l'esecuzione
+    \item {\color{blue!55!black}\textbf{\texttt{args}}}: il parametro di \texttt{main}: l'array di \texttt{String} con gli argomenti scritti nella riga di comando. Con \texttt{java Somma 3 4}, \texttt{args[0]} è \texttt{"3"} e \texttt{args.length} è 2
+    \item {\color{blue!55!black}\textbf{metodo \texttt{static}}}: un metodo della classe, che si chiama senza creare oggetti
+\end{itemize}
+\textbf{Osservazioni}
+\begin{itemize}\itemsep=2pt
+    \item una classe \texttt{public} sta nel file con il suo nome
+    \item in \texttt{printf}: \texttt{\%d} intero, \texttt{\%.2f} due decimali, \texttt{\%s} stringa, \texttt{\%n} a capo
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 2 -- Tipi, riferimenti, \texttt{String}}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+int n = 7;              // primitivi: il valore
+double x = 2.5;
+char c = 'a';
+boolean ok = n > 3;
+final int MAX = 10;     // costante
+
+String s = "ciao";      // riferimento
+String t = null;        // nessun oggetto
+String u = in.next();   // l'utente scrive ciao
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+s == u                  // false: i riferimenti
+s.equals(u)             // true: il contenuto
+s.length()              // 4
+s.charAt(0)             // 'c'
+s.substring(1, 3)       // "ia"
+s.indexOf("a")          // 2
+s.toUpperCase()         // "CIAO": s non cambia
+s.compareTo("cibo")     // negativo: viene prima
+Integer.parseInt("42")  // 42
+\end{lstlisting}
+
+\column{0.46\textwidth}
+\footnotesize
+\textbf{Definizioni}
+\begin{itemize}\itemsep=2pt
+    \item {\color{blue!55!black}\textbf{tipo primitivo}} (\texttt{int}, \texttt{double}, \texttt{char}, \texttt{boolean}): la variabile contiene direttamente il valore
+    \item {\color{blue!55!black}\textbf{riferimento}}: il valore che permette di raggiungere un oggetto nello heap: è ciò che contiene una variabile di tipo \texttt{String}
+    \item {\color{blue!55!black}\textbf{\texttt{null}}}: il riferimento che non porta a nessun oggetto
+    \item {\color{blue!55!black}\textbf{costante}}: una variabile \texttt{final}, che si assegna una volta sola
+\end{itemize}
+\textbf{Osservazioni}
+\begin{itemize}\itemsep=2pt
+    \item \texttt{==} sui riferimenti dice se portano \textbf{allo stesso oggetto}; il contenuto si confronta con \texttt{equals}
+    \item le \texttt{String} sono \textbf{immutabili}: ogni metodo restituisce una stringa nuova
+    \item chiamare un metodo su \texttt{null} solleva \texttt{NullPointerException}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 3 -- Metodi, overloading, array}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static double media(int[] v) {
+    double somma = 0;
+    for (int x : v) {          // for potenziato
+        somma += x;
+    }
+    return somma / v.length;
+}
+
+public static void azzera(int[] v) {
+    for (int i = 0; i < v.length; i++) {
+        v[i] = 0;              // cambia l'array
+    }
+}
+
+public static int max(int a, int b) {
+    return Math.max(a, b);
+}
+
+public static double max(double a, double b) {
+    return Math.max(a, b);     // overloading
+}
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+int[] v = { 3, 5, 8 };
+int[] w = new int[3];          // tre zeri
+int[][] m = new int[2][3];     // m[riga][colonna]
+\end{lstlisting}
+
+\column{0.46\textwidth}
+\footnotesize
+\textbf{Definizioni}
+\begin{itemize}\itemsep=2pt
+    \item {\color{blue!55!black}\textbf{parametro}}: la variabile dichiarata nell'intestazione del metodo; {\color{blue!55!black}\textbf{argomento}}: il valore passato nella chiamata
+    \item {\color{blue!55!black}\textbf{passaggio per valore}}: il parametro riceve una copia dell'argomento
+    \item {\color{blue!55!black}\textbf{overloading}}: più metodi con lo stesso nome e parametri diversi per numero o tipo
+    \item {\color{blue!55!black}\textbf{array}}: una sequenza di lunghezza fissa di elementi dello stesso tipo, con indici da \texttt{0} a \texttt{length - 1}
+    \item {\color{blue!55!black}\textbf{variabile locale}}: dichiarata in un blocco, esiste solo lì
+\end{itemize}
+\textbf{Osservazioni}
+\begin{itemize}\itemsep=2pt
+    \item di un array si copia il \textbf{riferimento}: il metodo può cambiarne gli elementi
+    \item \texttt{w = v} copia il riferimento, non gli elementi
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 4 -- Casting, wrapper, \texttt{Arrays}, modularità}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+int n = (int) 3.7;              // 3: tronca
+double q = (double) 7 / 2;      // 3.5
+char c = (char) ('a' + 2);      // 'c'
+int k = 'c' - 'a';              // 2
+
+Integer w = 5;                  // autoboxing
+int z = w;                      // unboxing
+boolean b = Character.isDigit('7');   // true
+
+int[] v = { 5, 2, 9 };
+Arrays.sort(v);                 // sul posto
+System.out.println(Arrays.toString(v));
+int[] copia = Arrays.copyOf(v, v.length);
+boolean uguali = Arrays.equals(v, copia);
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static int somma(int... v) {   // varargs
+    int totale = 0;
+    for (int x : v) {
+        totale += x;
+    }
+    return totale;
+}
+\end{lstlisting}
+
+\column{0.46\textwidth}
+\footnotesize
+\textbf{Definizioni}
+\begin{itemize}\itemsep=1pt
+    \item {\color{blue!55!black}\textbf{cast}}: la conversione esplicita \texttt{(tipo)} verso un tipo meno capiente; può perdere informazione
+    \item {\color{blue!55!black}\textbf{wrapper}}: una classe i cui oggetti contengono un valore primitivo (\texttt{Integer}, \texttt{Double}, \texttt{Character}, \texttt{Boolean}); {\color{blue!55!black}\textbf{autoboxing}} e {\color{blue!55!black}\textbf{unboxing}}: la conversione automatica fra i due
+    \item {\color{blue!55!black}\textbf{varargs}}: un parametro dichiarato \texttt{tipo... v}, che accetta un numero variabile di argomenti (\texttt{somma(1, 2, 3)}); nel metodo \texttt{v} è un array
+    \item {\color{blue!55!black}\textbf{modulo}}: una classe di metodi \texttt{static} senza \texttt{main}, usata da un {\color{blue!55!black}\textbf{client}}
+    \item {\color{blue!55!black}\textbf{information hiding}}: il client vede l'interfaccia (ciò che è \texttt{public}), non il corpo (\texttt{private})
+\end{itemize}
+\textbf{Osservazioni}
+\begin{itemize}\itemsep=1pt
+    \item la conversione verso il tipo \textbf{più capiente} è implicita: \texttt{char} \textrightarrow{} \texttt{int} \textrightarrow{} \texttt{double}
+    \item \texttt{Arrays} è una classe di \texttt{java.util}, usata come modulo
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 5 -- Classi e oggetti}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public class Counter {
+
+    private int value;         // lo stato
+    private int max;
+
+    public Counter(int m) {    // costruttore
+        value = 0;
+        max = m;
+    }
+
+    public boolean ovf() {     // predicato
+        return (value + 1) > max;
+    }
+
+    public void increment() {
+        if (!ovf()) {
+            value++;
+        }
+    }
+}
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+Counter c = new Counter(10);
+c.increment();
+Counter d = c;                 // alias
+\end{lstlisting}
+
+\column{0.46\textwidth}
+\footnotesize
+\textbf{Definizioni}
+\begin{itemize}\itemsep=1pt
+    \item {\color{blue!55!black}\textbf{classe}}: l'astrazione di un insieme di oggetti con le stesse caratteristiche: ne definisce lo stato (le variabili di istanza) e le operazioni (i metodi)
+    \item {\color{blue!55!black}\textbf{oggetto}}: un'istanza della classe, con il proprio stato, creata con \texttt{new}
+    \item {\color{blue!55!black}\textbf{incapsulamento}}: l'astrazione sui dati: lo stato è nascosto (\texttt{private}) e il client lo usa solo attraverso le operazioni \texttt{public}
+    \item {\color{blue!55!black}\textbf{costruttore}}: inizializza lo stato di un nuovo oggetto; ha il nome della classe
+    \item {\color{blue!55!black}\textbf{predicato}}: un metodo \texttt{boolean} sullo stato
+    \item {\color{blue!55!black}\textbf{alias}}: un altro riferimento allo stesso oggetto
+\end{itemize}
+\textbf{Osservazioni}
+\begin{itemize}\itemsep=1pt
+    \item un oggetto senza più riferimenti è raccolto dal \emph{garbage collector}
+    \item \texttt{private} è visibile in tutta la classe: un metodo di \texttt{Counter} legge anche \texttt{altro.value}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 6 -- \texttt{this}, \texttt{static}, \texttt{final}, immutabilità}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public class Point2D {
+
+    public static final Point2D ORIGIN
+            = new Point2D(0, 0);
+    private static int objCount = 0;
+
+    private final double x;
+    private final double y;
+
+    public Point2D(double x, double y) {
+        this.x = x;
+        this.y = y;
+        objCount++;
+    }
+
+    public static int getObjCount() {
+        return objCount;
+    }
+
+    public Point2D translate(double dx) {
+        return new Point2D(x + dx, y);
+    }
+}
+\end{lstlisting}
+
+\column{0.44\textwidth}
+\footnotesize
+\textbf{Definizioni}
+\begin{itemize}\itemsep=2pt
+    \item {\color{blue!55!black}\textbf{\texttt{this}}}: il riferimento all'oggetto su cui il metodo è stato chiamato
+    \item {\color{blue!55!black}\textbf{membro \texttt{static}}}: una variabile o un metodo della classe, non dei singoli oggetti; un metodo \texttt{static} non ha \texttt{this}
+    \item {\color{blue!55!black}\textbf{costante di classe}}: una variabile \texttt{static final}
+    \item {\color{blue!55!black}\textbf{classe immutabile}}: i suoi oggetti non cambiano stato dopo la costruzione: tutto \texttt{private final}, nessun \texttt{set}
+    \item {\color{blue!55!black}\textbf{privacy leak}}: dare a un client il riferimento a un oggetto modificabile dello stato; il rimedio è la copia
+\end{itemize}
+\textbf{Osservazioni}
+\begin{itemize}\itemsep=2pt
+    \item \texttt{this} si scrive in \texttt{this.x = x} e in \texttt{this(...)}, che chiama un altro costruttore
+    \item i metodi che ``modificano'' restituiscono un oggetto nuovo
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 7 -- Ereditarietà e polimorfismo}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public abstract class Forma {
+    private final String colore;
+
+    public Forma(String colore) {
+        this.colore = colore;
+    }
+
+    public abstract double area();
+}
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public class Cerchio extends Forma {
+    private final double raggio;
+    public Cerchio(String colore, double raggio) {
+        super(colore);
+        this.raggio = raggio;
+    }
+
+    @Override
+    public double area() {
+        return Math.PI * raggio * raggio;
+    }
+}
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+Forma f = new Cerchio("rosso", 1);  // upcasting
+double a = f.area();                // di Cerchio
+\end{lstlisting}
+
+\column{0.44\textwidth}
+\footnotesize
+\textbf{Definizioni}
+\begin{itemize}\itemsep=1pt
+    \item {\color{blue!55!black}\textbf{ereditarietà}}: una sottoclasse estende una superclasse e ne eredita stato e metodi; è la relazione \textbf{è-un}
+    \item {\color{blue!55!black}\textbf{overriding}}: ridefinire nella sottoclasse un metodo ereditato, con la stessa intestazione
+    \item {\color{blue!55!black}\textbf{upcasting}}: assegnare un oggetto della sottoclasse a un riferimento della superclasse; è implicito
+    \item {\color{blue!55!black}\textbf{binding dinamico}}: parte la versione del metodo della classe dell'oggetto, non del tipo del riferimento: è il {\color{blue!55!black}\textbf{polimorfismo}}
+    \item {\color{blue!55!black}\textbf{classe astratta}}: non istanziabile; i suoi metodi astratti, senza corpo, li definiscono le sottoclassi
+\end{itemize}
+\textbf{Osservazioni}
+\begin{itemize}\itemsep=1pt
+    \item la sottoclasse non vede ciò che è \texttt{private}
+    \item il downcasting vuole il cast
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 8 -- \texttt{Object}, \texttt{clone}, relazioni tra classi}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+@Override
+public String toString() {
+    return cognome + " " + nome;
+}
+
+@Override
+public boolean equals(Object obj) {
+    if (this == obj) {
+        return true;
+    }
+    if (obj == null) {
+        return false;
+    }
+    if (getClass() != obj.getClass()) {
+        return false;
+    }
+    Persona p = (Persona) obj;
+    return nome.equals(p.nome)
+            && cognome.equals(p.cognome);
+}
+\end{lstlisting}
+
+\column{0.46\textwidth}
+\footnotesize
+\textbf{Definizioni}
+\begin{itemize}\itemsep=1pt
+    \item {\color{blue!55!black}\textbf{\texttt{Object}}}: la superclasse di tutte le classi
+    \item {\color{blue!55!black}\textbf{\texttt{toString}}}: la descrizione dell'oggetto come stringa, usata da \texttt{println} e da \texttt{+}
+    \item {\color{blue!55!black}\textbf{\texttt{equals}}}: l'uguaglianza di contenuto fra due oggetti; {\color{blue!55!black}\textbf{\texttt{hashCode}}}: un \texttt{int} che riassume l'oggetto, uguale per oggetti uguali
+    \item {\color{blue!55!black}\textbf{copia superficiale}}: gli oggetti contenuti restano condivisi con l'originale; {\color{blue!55!black}\textbf{profonda}}: si copiano anche quelli
+    \item {\color{blue!55!black}\textbf{contenimento}} (\textbf{ha-un}): un oggetto ha fra le sue variabili di istanza il riferimento a un altro oggetto (un'auto ha un motore)
+\end{itemize}
+\textbf{Osservazioni}
+\begin{itemize}\itemsep=1pt
+    \item \texttt{equals} si ridefinisce con il parametro \texttt{Object}: \texttt{equals(Persona p)} sarebbe un metodo diverso (overload), e quello ereditato resterebbe com'è
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 9 -- Interfacce}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public interface Pagabile {
+    double importo();          // public abstract
+}
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public class Fattura implements Pagabile {
+    private final double totale;
+
+    public Fattura(double totale) {
+        this.totale = totale;
+    }
+
+    @Override
+    public double importo() {
+        return totale;
+    }
+}
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static double totale(Pagabile[] v) {
+    double somma = 0;
+    for (Pagabile p : v) {
+        somma += p.importo();  // binding dinamico
+    }
+    return somma;
+}
+\end{lstlisting}
+
+\column{0.46\textwidth}
+\footnotesize
+\textbf{Definizioni}
+\begin{itemize}\itemsep=3pt
+    \item {\color{blue!55!black}\textbf{interfaccia}}: un tipo che elenca solo intestazioni di metodi, \texttt{public abstract}, senza stato né costruttori
+    \item {\color{blue!55!black}\textbf{\texttt{implements}}}: la classe si impegna a definire tutti i metodi dell'interfaccia, \texttt{public}
+\end{itemize}
+\textbf{Osservazioni}
+\begin{itemize}\itemsep=3pt
+    \item l'interfaccia è un \textbf{tipo}: il codice scritto su quel tipo funziona con ogni classe che la implementa (\textbf{polimorfismo}); è il modo naturale di descrivere un ADT
+    \item una classe estende \textbf{una} superclasse ma implementa \textbf{più} interfacce: \texttt{class C extends S implements A, B}
+    \item così si recupera in parte l'ereditarietà multipla, che Java non ha
+    \item classe astratta se c'è stato o codice comune; interfaccia per classi non imparentate
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 9 -- Package e visibilità}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+// file contabilita/Fattura.java
+package contabilita;
+
+public class Fattura implements Pagabile {
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+// file app/Prova.java
+package app;
+
+import contabilita.Fattura;
+import contabilita.Pagabile;
+
+public class Prova {
+    public static void main(String[] args) {
+        Pagabile p = new Fattura(750);
+        System.out.println(p.importo());
+    }
+}
+\end{lstlisting}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+$ javac app/Prova.java
+$ java app.Prova
+750.0
+\end{lstlisting}
+{\scriptsize I due comandi si danno dalla cartella che contiene \texttt{app/} e \texttt{contabilita/}.}
+
+\column{0.5\textwidth}
+\footnotesize
+\textbf{Definizioni}
+\begin{itemize}\itemsep=1pt
+    \item {\color{blue!55!black}\textbf{package}}: un gruppo di classi legate fra loro (lo stesso argomento, lo stesso compito), con un nome, nella \textbf{cartella con lo stesso nome}; il file inizia con \texttt{package nome;}
+    \item {\color{blue!55!black}\textbf{nome qualificato}}: \texttt{contabilita.Fattura}; {\color{blue!55!black}\textbf{\texttt{import}}} permette di usare il nome breve
+    \item {\color{blue!55!black}\textbf{visibilità}}: chi può usare una classe o un suo membro
+\end{itemize}
+\begin{center}
+\scriptsize\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+ & \textbf{classe} & \textbf{package} & \textbf{sottoclassi} & \textbf{tutti} \\
+\hline
+\texttt{private} & sì & & & \\
+\hline
+nessuno & sì & sì & & \\
+\hline
+\texttt{protected} & sì & sì & sì & \\
+\hline
+\texttt{public} & sì & sì & sì & sì \\
+\hline
+\end{tabular}
+\end{center}
+\textbf{Osservazioni}
+\begin{itemize}\itemsep=1pt
+    \item le classi dello stesso package e quelle di \texttt{java.lang} non si importano
+    \item la regola: \texttt{private} lo stato, \texttt{public} l'interfaccia
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 10 -- Eccezioni e ricorsione}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public class SaldoInsufficienteException
+        extends Exception {       // controllata
+    public SaldoInsufficienteException(String m) {
+        super(m);
+    }
+}
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public void preleva(double importo)
+        throws SaldoInsufficienteException {
+    if (importo > saldo) {
+        throw new SaldoInsufficienteException(
+                "saldo insufficiente");
+    }
+    saldo -= importo;
+}
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+try {
+    conto.preleva(500);
+} catch (SaldoInsufficienteException e) {
+    System.out.println(e.getMessage());
+} finally {
+    System.out.println("fine");   // sempre
+}
+\end{lstlisting}
+
+\column{0.46\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static int fattoriale(int n) {
+    if (n == 0) {
+        return 1;             // caso base
+    }
+    return n * fattoriale(n - 1);
+}
+\end{lstlisting}
+\footnotesize
+\textbf{Definizioni}
+\begin{itemize}\itemsep=1pt
+    \item {\color{blue!55!black}\textbf{eccezione}}: un oggetto che segnala che un'operazione non può essere completata; sollevata con \texttt{throw}, è rimandata al chiamante finché un \texttt{catch} la cattura
+    \item {\color{blue!55!black}\textbf{controllata}}: il compilatore obbliga a catturarla o a dichiararla (\texttt{throws}); {\color{blue!55!black}\textbf{non controllata}}: un errore del programma, da evitare
+    \item {\color{blue!55!black}\textbf{ricorsione}}: un metodo che richiama se stesso; il {\color{blue!55!black}\textbf{caso base}} non lo richiama, e il caso generico tende al caso base
+\end{itemize}
+\textbf{Osservazioni}
+\begin{itemize}\itemsep=1pt
+    \item \texttt{finally} è eseguito sempre
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 11 -- Ricerca binaria e tipi generici}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static int ricerca(int[] v, int x)
+        throws NonTrovatoException {
+    int sinistra = 0;
+    int destra = v.length - 1;
+    while (sinistra <= destra) {
+        int medio = (sinistra + destra) / 2;
+        if (v[medio] == x) {
+            return medio;
+        } else if (v[medio] < x) {
+            sinistra = medio + 1;
+        } else {
+            destra = medio - 1;
+        }
+    }
+    throw new NonTrovatoException(x);
+}
+\end{lstlisting}
+\footnotesize
+\begin{itemize}\itemsep=2pt
+    \item {\color{blue!55!black}\textbf{ricerca binaria}}: cerca in un array \textbf{ordinato} scartando a ogni passo metà degli elementi: circa $\log_2 n$ confronti invece di $n$
+\end{itemize}
+
+\column{0.48\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public class Scatola<T> {
+    private T contenuto;
+
+    public T getContenuto() {
+        return contenuto;
+    }
+}
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+Scatola<String> s = new Scatola<>();
+\end{lstlisting}
+\footnotesize
+\begin{itemize}\itemsep=2pt
+    \item {\color{blue!55!black}\textbf{tipo generico}}: una classe o un metodo con un {\color{blue!55!black}\textbf{parametro di tipo generico}} \texttt{T}, scelto da chi lo usa: \texttt{Scatola<String>}
+    \item {\color{blue!55!black}\textbf{vincolo}}: \texttt{<T extends Comparable<T>>} ammette solo i tipi che hanno \texttt{compareTo}
+    \item {\color{blue!55!black}\textbf{jolly}}: \texttt{Scatola<?>}, una scatola di qualunque cosa
+    \item solo tipi riferimento (per i primitivi, i wrapper); niente cast, niente \texttt{new T()}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 12 -- \texttt{Comparable}, collezioni e ADT}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+// in Persona implements Comparable<Persona>
+@Override
+public int compareTo(Persona altra) {
+    return Integer.compare(eta, altra.eta);
+}
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+Arrays.sort(elenco);           // ordine naturale
+Arrays.sort(elenco, new ComparaPerCognome());
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public interface Pila<T> {     // l'ADT: LIFO
+    void push(T x);            // pre: !isFull()
+    T pop();                   // pre: !isEmpty()
+    boolean isEmpty();
+    boolean isFull();
+}
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+// inserimento in testa in una lista concatenata
+Nodo<T> q = new Nodo<>(x);
+q.prossimo = testa;
+testa = q;
+\end{lstlisting}
+
+\column{0.46\textwidth}
+\footnotesize
+\textbf{Definizioni}
+\begin{itemize}\itemsep=1pt
+    \item {\color{blue!55!black}\textbf{ordine naturale}}: quello dato da \texttt{compareTo} (negativo, zero, positivo); {\color{blue!55!black}\textbf{comparatore}}: un oggetto con \texttt{compare(a, b)}, per un altro ordine
+    \item {\color{blue!55!black}\textbf{ADT}}: un tipo definito dalle sue operazioni, non dalla struttura dati che lo realizza
+    \item {\color{blue!55!black}\textbf{pila}} (\emph{stack}): LIFO, esce l'ultimo entrato; {\color{blue!55!black}\textbf{coda}} (\emph{queue}): FIFO, esce il primo entrato
+    \item {\color{blue!55!black}\textbf{lista concatenata}}: una sequenza di nodi, ciascuno con un dato e il riferimento al prossimo
+\end{itemize}
+\textbf{Osservazioni}
+\begin{itemize}\itemsep=1pt
+    \item l'ADT è un'\texttt{interface}; le realizzazioni (array, lista) sono classi
+    \item con un array la capienza è fissa e la coda è circolare; con una lista non c'è capienza
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Lezione 13 -- File di testo}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+String nome = "voti.txt";
+try (PrintWriter out = new PrintWriter(nome)) {
+    out.println("Analisi,28");
+    out.println("Fisica,25");
+}
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+try (Scanner in = new Scanner(new File(nome))) {
+    while (in.hasNextLine()) {
+        String riga = in.nextLine();
+        String[] campi = riga.split(",");
+        int voto = Integer.parseInt(campi[1]);
+        System.out.println(campi[0] + ": " + voto);
+    }
+}
+\end{lstlisting}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+FileReader f = new FileReader(nome);
+BufferedReader in = new BufferedReader(f);
+String riga = in.readLine();    // null alla fine
+\end{lstlisting}
+
+\column{0.44\textwidth}
+\footnotesize
+\textbf{Definizioni}
+\begin{itemize}\itemsep=1pt
+    \item {\color{blue!55!black}\textbf{stream}}: un flusso di dati da una sorgente a una destinazione, trattato un pezzo alla volta
+    \item {\color{blue!55!black}\textbf{file di testo}}: una sequenza di byte che sono codici di caratteri, divisa in righe
+    \item {\color{blue!55!black}\textbf{buffer}}: una zona di memoria, gestita come una coda, in cui i dati sostano prima di essere trasferiti
+    \item {\color{blue!55!black}\textbf{try-with-resources}}: un \texttt{try} che chiude da solo il file, anche se scatta un'eccezione
+\end{itemize}
+\textbf{Osservazioni}
+\begin{itemize}\itemsep=1pt
+    \item \texttt{PrintWriter} crea il file o lo svuota; senza \texttt{close()} ciò che è nel buffer va perduto
+    \item in lettura \texttt{Scanner} (o \texttt{BufferedReader}, riga per riga); in scrittura \texttt{PrintWriter}
+    \item \texttt{hasNext...} dice se c'è altro da leggere; \texttt{readLine()} dà \texttt{null} alla fine
+    \item \texttt{FileNotFoundException} e \texttt{IOException} sono controllate
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\section{Simulazione della prova}
+
+\begin{frame}{La prova d'esame e la simulazione di oggi}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{block}{La prova d'esame}
+\small \textbf{Due ore}, in due parti da 60 minuti e da 30 punti ciascuna: prima la teoria, poi il programma. Il voto è la \textbf{media} delle due parti.
+\end{block}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item \textbf{teoria}: 30 domande a risposta multipla su \textbf{tutto il programma}: \textbf{20} di teoria e \textbf{10} sull'output di un frammento di codice; 1 punto per ogni risposta corretta
+    \item \textbf{programma}: sugli argomenti \textbf{fino ai package} (lezioni 1--9). Si completano le classi descritte dalla traccia. Il \texttt{main} lo fornisce il docente e deve eseguire correttamente; poi il codice è verificato con \textbf{altri test}, nascosti: fino a 30 punti, secondo i test superati
+    \item se su un elaborato viene rilevato l'uso di \textbf{AI generativa}, la prova è \textbf{automaticamente non superata}
+    \item lo scritto si può \textbf{discutere}: fino a 2--3 punti in più; per la \textbf{lode} la traccia ha una parte facoltativa
+\end{itemize}
+
+\column{0.5\textwidth}
+\footnotesize
+\textbf{Oggi}: la seconda parte, il programma, in 60 minuti. I test nascosti chiamano i vostri metodi: \textbf{nomi e intestazioni} vanno seguiti alla lettera, e il programma deve \textbf{compilare}.
+
+\vspace{0.15cm}
+\textbf{Un metodo di lavoro}
+\begin{enumerate}\itemsep=3pt
+    \item leggere \textbf{tutto} il testo e il diagramma UML prima di scrivere
+    \item creare le cartelle dei package e i file, con la riga \texttt{package}
+    \item scrivere le classi dall'alto della gerarchia verso il basso: interfaccia, superclasse, sottoclassi
+    \item \textbf{compilare spesso}, dalla cartella radice: un errore alla volta
+    \item eseguire il programma di prova fornito e confrontare l'output con quello atteso, riga per riga
+    \item \textbf{ignorare la parte per la lode} finché tutto il resto non compila e non dà l'output atteso
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Simulazione -- Forme geometriche: il problema}
+\begin{columns}[T]
+\column{0.4\textwidth}
+\footnotesize
+\textbf{Il problema.} Due tipi di forme geometriche, di cui si vogliono \textbf{area} e \textbf{perimetro}: il \textbf{rettangolo}, con base e altezza, e il \textbf{cerchio}, con il raggio. Ogni forma ha un nome, che ne dice il tipo. Le misure sono numeri reali (\texttt{double}); per $\pi$ si usa \texttt{Math.PI}.
+
+\vspace{0.15cm}
+\textbf{Dove stanno le classi}
+\begin{itemize}\itemsep=3pt
+    \item le quattro del diagramma UML nel package \texttt{forme}
+    \item il programma di prova \texttt{TestForme} nel package \texttt{app}, già scritto
+\end{itemize}
+
+\vspace{0.1cm}
+\textbf{Nel diagramma}
+\begin{itemize}\itemsep=3pt
+    \item in corsivo i metodi \textbf{astratti} di \texttt{Forma}: \texttt{area} e \texttt{perimetro}, che definiscono le sottoclassi
+    \item \texttt{toString} dà \texttt{forma cerchio}
+    \item sottolineati i membri \texttt{static}
+\end{itemize}
+
+\vspace{0.1cm}
+Il testo completo è sul foglio.
+
+\column{0.6\textwidth}
+\MermaidAdjustBoxOpts{max width=\linewidth,max height=0.78\textheight,center}
+\begin{mermaid}
+classDiagram
+  direction LR
+  class Misurabile {
+    <<interface>>
+    +area() double
+    +perimetro() double
+  }
+  class Forma {
+    <<abstract>>
+    -contatore: int$
+    -nome: String
+    +Forma(String)
+    +getContatore() int$
+    +getNome() String
+    +toString() String
+    +area() double*
+    +perimetro() double*
+  }
+  class Rettangolo {
+    -base: double
+    -altezza: double
+    +Rettangolo(double, double)
+    +area() double
+    +perimetro() double
+  }
+  class Cerchio {
+    -raggio: double
+    +Cerchio(double)
+    +area() double
+    +perimetro() double
+  }
+  Misurabile <|.. Forma
+  Forma <|-- Rettangolo
+  Forma <|-- Cerchio
+\end{mermaid}
+\MermaidAdjustBoxOpts{max width=0.95\linewidth,max height=0.62\textheight,center}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{Simulazione -- il programma di prova (fornito) e la consegna}
+\begin{columns}[T]
+\column{0.56\textwidth}
+{\footnotesize \texttt{app/TestForme.java} è \textbf{già scritto}: non si modifica.}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static double areaTotale(Misurabile[] v) {
+    double somma = 0;
+    for (Misurabile m : v) {
+        somma += m.area();
+    }
+    return somma;
+}
+
+public static void main(String[] args) {
+    Misurabile[] forme = {
+        new Rettangolo(3, 4),
+        new Cerchio(5),
+        new Rettangolo(2, 6)
+    };
+    for (Misurabile m : forme) {
+        System.out.printf(
+                "%s: area %.2f, perimetro %.2f%n",
+                m, m.area(), m.perimetro());
+    }
+    System.out.printf("area totale: %.2f%n",
+            areaTotale(forme));
+    System.out.println("forme create: "
+            + Forma.getContatore());
+}
+\end{lstlisting}
+
+\column{0.44\textwidth}
+\footnotesize
+\textbf{L'output atteso}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\fontsize{6pt}{7.5pt}\selectfont\color{white}]
+forma rettangolo: area 12.00, perimetro 14.00
+forma cerchio: area 78.54, perimetro 31.42
+forma rettangolo: area 12.00, perimetro 16.00
+area totale: 102.54
+forme create: 3
+\end{lstlisting}
+\textbf{Da consegnare}: i quattro file del package \texttt{forme}. Saranno verificati anche con \textbf{altri test}, non forniti.
+
+\vspace{0.1cm}
+\textbf{I punti}
+\begin{center}
+\scriptsize\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|l|c|}
+\hline
+\texttt{Misurabile} & 3 \\
+\hline
+\texttt{Forma} & 12 \\
+\hline
+\texttt{Rettangolo} & 6 \\
+\hline
+\texttt{Cerchio} & 6 \\
+\hline
+package, compilazione, output & 3 \\
+\hline
+\end{tabular}
+\end{center}
+\textbf{Facoltativo, per la lode}: \texttt{equals(Object)} in \texttt{Rettangolo} e in \texttt{Cerchio}.
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{La soluzione (1/4) -- \texttt{Misurabile.java} e \texttt{Forma.java}}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+package forme;
+
+public interface Misurabile {
+
+    double area();
+
+    double perimetro();
+}
+\end{lstlisting}
+{\footnotesize In \texttt{Forma}, dopo \texttt{getContatore} e \texttt{getNome}:}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+@Override
+public String toString() {
+    return "forma " + nome;
+}
+\end{lstlisting}
+\footnotesize
+\begin{itemize}\itemsep=2pt
+    \item \texttt{area()} e \texttt{perimetro()} in \texttt{Forma} non si scrivono: arrivano dall'interfaccia e restano astratti. Si può anche ripeterli, \texttt{public abstract double area();}, ma non serve
+\end{itemize}
+
+\column{0.5\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public abstract class Forma
+        implements Misurabile {
+
+    private static int contatore = 0;
+
+    private final String nome;
+
+    public Forma(String nome) {
+        this.nome = nome;
+        contatore++;
+    }
+
+    public static int getContatore() {
+        return contatore;
+    }
+\end{lstlisting}
+\footnotesize
+\begin{itemize}\itemsep=2pt
+    \item \texttt{Forma} è \texttt{abstract}: può implementare l'interfaccia senza definirne i metodi, che restano astratti
+    \item \texttt{contatore} è \texttt{static}: una sola copia, incrementata dal costruttore, che le sottoclassi chiamano con \texttt{super(...)}
+    \item ``non cambia più'' nel testo vuol dire \texttt{final}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{La soluzione (2/4) -- \texttt{Rettangolo.java} e \texttt{Cerchio.java}}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public class Rettangolo extends Forma {
+
+    private final double base;
+    private final double altezza;
+
+    public Rettangolo(double base,
+            double altezza) {
+        super("rettangolo");
+        this.base = base;
+        this.altezza = altezza;
+    }
+
+    @Override
+    public double area() {
+        return base * altezza;
+    }
+
+    @Override
+    public double perimetro() {
+        return 2 * (base + altezza);
+    }
+\end{lstlisting}
+
+\column{0.46\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public class Cerchio extends Forma {
+
+    private final double raggio;
+
+    public Cerchio(double raggio) {
+        super("cerchio");
+        this.raggio = raggio;
+    }
+
+    @Override
+    public double area() {
+        return Math.PI * raggio * raggio;
+    }
+
+    @Override
+    public double perimetro() {
+        return 2 * Math.PI * raggio;
+    }
+\end{lstlisting}
+\footnotesize
+\begin{itemize}\itemsep=2pt
+    \item i costruttori non si ereditano: ognuno passa il nome a \texttt{super(...)}
+    \item le due classi proseguono con \texttt{equals}, la parte facoltativa: prossima slide
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{La soluzione (3/4) -- la parte facoltativa, per la lode: \texttt{equals}}
+\begin{columns}[T]
+\column{0.6\textwidth}
+{\footnotesize In \texttt{Rettangolo}:}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+@Override
+public boolean equals(Object obj) {
+    if (this == obj) {
+        return true;
+    }
+    if (obj == null) {
+        return false;
+    }
+    if (getClass() != obj.getClass()) {
+        return false;
+    }
+    Rettangolo r = (Rettangolo) obj;
+    return Double.compare(base, r.base) == 0
+            && Double.compare(altezza, r.altezza) == 0;
+}
+\end{lstlisting}
+{\footnotesize In \texttt{Cerchio} cambiano solo le ultime due righe:}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+Cerchio c = (Cerchio) obj;
+return Double.compare(raggio, c.raggio) == 0;
+\end{lstlisting}
+
+\column{0.4\textwidth}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item la traccia chiede \texttt{equals(Object)} in \texttt{Rettangolo} e in \texttt{Cerchio}: non dà punti, conta per la \textbf{lode} se il resto è completo e corretto
+    \item i \textbf{quattro passi} della lezione~8: stesso oggetto, \texttt{null}, stessa classe, i campi
+    \item il parametro è \texttt{Object}: \texttt{equals(Rettangolo r)} sarebbe un metodo diverso, e i test fallirebbero
+    \item \texttt{getClass()} fa sì che un rettangolo e un cerchio non siano mai uguali
+    \item un test: due \texttt{Rettangolo(2, 5)} sono uguali; con \texttt{(5, 2)}, con un cerchio o con \texttt{null} no
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{La soluzione (4/4) -- un test nascosto: \texttt{TestNascosto.java}}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+public static void main(String[] args) {
+    int prima = Forma.getContatore();
+    Forma c = new Cerchio(1);
+    Forma r = new Rettangolo(2, 5);
+    verifica("area di Cerchio",
+            vicini(c.area(), Math.PI));
+    verifica("perimetro di Cerchio",
+            vicini(c.perimetro(), 2 * Math.PI));
+    verifica("area di Rettangolo",
+            vicini(r.area(), 10));
+    verifica("perimetro di Rettangolo",
+            vicini(r.perimetro(), 14));
+    verifica("getNome", c.getNome().equals("cerchio"));
+    verifica("toString",
+            r.toString().equals("forma rettangolo"));
+    verifica("contatore",
+            Forma.getContatore() == prima + 2);
+}
+\end{lstlisting}
+{\footnotesize \texttt{verifica(nome, ok)} stampa \texttt{OK} o \texttt{FALLITO} e il nome del controllo; \texttt{vicini(a, b)} è vero se i due \texttt{double} differiscono per meno di un millesimo.}
+
+\column{0.4\textwidth}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+$ java app.TestNascosto
+OK      area di Cerchio
+OK      perimetro di Cerchio
+OK      area di Rettangolo
+OK      perimetro di Rettangolo
+OK      getNome
+OK      toString
+OK      contatore
+\end{lstlisting}
+\footnotesize
+\begin{itemize}\itemsep=3pt
+    \item un test nascosto usa \textbf{altri dati} e controlla \textbf{un metodo alla volta}
+    \item chiama i metodi con i nomi della traccia: con un nome diverso \textbf{non compila}, e tutti i test falliscono
+    \item \textbf{gli errori più comuni}: la riga \texttt{package} dimenticata; \texttt{area} non \texttt{public}; \texttt{super(...)} mancante; \texttt{contatore} non \texttt{static}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}
+\begin{center}
+{\Huge Domande?}\\[2em]
+{\normalsize \href{mailto:mattia.fonisto@unina.it}{\texttt{mattia.fonisto@unina.it}}}
+\end{center}
+\end{frame}
+
+\end{document}

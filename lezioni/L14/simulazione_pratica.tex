@@ -1,0 +1,182 @@
+% ============================================================================
+%  Laboratorio di Programmazione -- Simulazione della prova d'esame
+%  Compilare con:  pdflatex -shell-escape Simulazione_Prova_Forme.tex
+%  Richiede: mermaid.sty (nel progetto) + Mermaid CLI `mmdc` nel PATH
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[italian,provide=*]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{mermaid}
+
+\MermaidRendererOptions{-b transparent}
+\MermaidAdjustBoxOpts{max width=0.8\linewidth,max height=0.24\textheight,center}
+
+\definecolor{unibl}{RGB}{0,51,102}
+\lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true,
+        frame=single, framesep=4pt, showstringspaces=false}
+\setlist{itemsep=2pt, topsep=4pt}
+\renewcommand{\arraystretch}{1.25}
+\pagestyle{empty}
+
+\begin{document}
+\sloppy
+
+\begin{center}
+{\large\bfseries\color{unibl} SIMULAZIONE DELLA PROVA D'ESAME}\\[0.3em]
+{\Large\bfseries Laboratorio di Programmazione}\\[0.3em]
+{\large Forme geometriche}\\[0.6em]
+\textbf{Tempo a disposizione:} 60 minuti \qquad \textbf{Punteggio massimo:} 30 punti
+\end{center}
+
+\section*{1. Descrizione del problema}
+Realizzare un programma Java che rappresenti due tipi di forme geometriche, delle quali si vogliono conoscere l'area e il perimetro:
+\begin{itemize}
+    \item un \textbf{rettangolo}, descritto dalla base e dall'altezza: l'area è base per altezza, il perimetro è il doppio della somma di base e altezza;
+    \item un \textbf{cerchio}, descritto dal raggio: l'area è $\pi$ per il raggio al quadrato, il perimetro (la circonferenza) è $2\pi$ per il raggio. Per $\pi$ si usi la costante \texttt{Math.PI}.
+\end{itemize}
+Ogni forma ha inoltre un \textbf{nome}, che ne indica il tipo: \texttt{"rettangolo"} oppure \texttt{"cerchio"}.
+
+\noindent Tutte le misure sono numeri reali e devono essere rappresentate con il tipo \texttt{double}. Si assuma che i dati forniti siano sempre validi: base, altezza e raggio sono positivi.
+
+\section*{2. Diagramma delle classi (UML)}
+\begin{mermaid}
+classDiagram
+  direction LR
+  class Misurabile {
+    <<interface>>
+    +area() double
+    +perimetro() double
+  }
+  class Forma {
+    <<abstract>>
+    -contatore: int$
+    -nome: String
+    +Forma(nome: String)
+    +getContatore() int$
+    +getNome() String
+    +toString() String
+    +area() double*
+    +perimetro() double*
+  }
+  class Rettangolo {
+    -base: double
+    -altezza: double
+    +Rettangolo(base: double, altezza: double)
+    +area() double
+    +perimetro() double
+  }
+  class Cerchio {
+    -raggio: double
+    +Cerchio(raggio: double)
+    +area() double
+    +perimetro() double
+  }
+  Misurabile <|.. Forma
+  Forma <|-- Rettangolo
+  Forma <|-- Cerchio
+\end{mermaid}
+\noindent\textbf{Legenda}: \texttt{-} indica un membro \texttt{private}, \texttt{+} un membro \texttt{public}; i membri sottolineati sono \texttt{static}; \texttt{Forma} è una classe astratta e i suoi metodi in corsivo, \texttt{area()} e \texttt{perimetro()}, sono astratti; la linea tratteggiata indica che \texttt{Forma} implementa l'interfaccia, le linee continue puntano alla superclasse.
+
+\noindent Le quattro classi del diagramma appartengono al package \texttt{forme}. La classe \texttt{TestForme}, che contiene il \texttt{main}, appartiene al package \texttt{app}, non fa parte della gerarchia ed è \textbf{già scritta}.
+
+\section*{3. Classi da implementare}
+
+\subsection*{Interfaccia \texttt{Misurabile} \hfill (3 punti)}
+Dichiara due metodi, entrambi senza parametri: \texttt{double area()} e \texttt{double perimetro()}.
+
+\subsection*{Classe astratta \texttt{Forma} \hfill (12 punti)}
+Implementa \texttt{Misurabile} e contiene:
+\begin{itemize}
+    \item un attributo privato \texttt{nome} (\texttt{String}), che dopo la costruzione non cambia più;
+    \item un attributo privato \textbf{di classe} \texttt{contatore}, che conta quante forme sono state create;
+    \item un costruttore pubblico \texttt{Forma(String nome)} che inizializza il nome e incrementa \texttt{contatore};
+    \item un metodo pubblico \textbf{di classe} \texttt{int getContatore()} e un metodo pubblico \texttt{String getNome()};
+    \item la ridefinizione di \texttt{toString()}, che restituisce la parola \texttt{forma} seguita da uno spazio e dal nome, per esempio \texttt{forma cerchio}.
+\end{itemize}
+In \texttt{Forma} i metodi \texttt{area()} e \texttt{perimetro()} sono \textbf{astratti}: la classe li riceve dall'interfaccia e non ne scrive il corpo; lo scrivono le sottoclassi.
+
+\subsection*{Classe \texttt{Rettangolo} \hfill (6 punti)}
+Estende \texttt{Forma} e contiene:
+\begin{itemize}
+    \item gli attributi privati \texttt{base} e \texttt{altezza} (\texttt{double}), che dopo la costruzione non cambiano più;
+    \item un costruttore pubblico \texttt{Rettangolo(double base, double altezza)};
+    \item i metodi \texttt{area()}, che restituisce base per altezza, e \texttt{perimetro()}, che restituisce il doppio della somma di base e altezza.
+\end{itemize}
+
+\subsection*{Classe \texttt{Cerchio} \hfill (6 punti)}
+Estende \texttt{Forma} e contiene:
+\begin{itemize}
+    \item un attributo privato \texttt{raggio} (\texttt{double}), che dopo la costruzione non cambia più;
+    \item un costruttore pubblico \texttt{Cerchio(double raggio)};
+    \item i metodi \texttt{area()}, che restituisce $\pi$ per il raggio al quadrato, e \texttt{perimetro()}, che restituisce $2\pi$ per il raggio.
+\end{itemize}
+
+\noindent\textbf{Indicazioni comuni alle sottoclassi}: i costruttori richiamano quello della superclasse con \texttt{super(...)}, passando il nome della forma (\texttt{"rettangolo"} oppure \texttt{"cerchio"}); non si duplica l'attributo \texttt{nome}; i metodi \texttt{area()} e \texttt{perimetro()} sono preceduti da \texttt{@Override}.
+
+\section*{4. Parte facoltativa, per la lode}
+Ridefinire il metodo \texttt{equals(Object)} nelle classi \texttt{Rettangolo} e \texttt{Cerchio}: due rettangoli sono uguali se hanno la stessa base e la stessa altezza, due cerchi se hanno lo stesso raggio; un rettangolo e un cerchio non sono mai uguali, e nessuna forma è uguale a \texttt{null}. Non è richiesto \texttt{hashCode}.
+
+\noindent Questa parte non dà punti: viene valutata, ai fini della \textbf{lode}, solo se il resto dell'elaborato è completo e corretto.
+
+\newpage
+\section*{5. Programma di prova (fornito)}
+La classe \texttt{TestForme} è fornita insieme a questo testo, nel file \texttt{app/TestForme.java}, e \textbf{non va modificata}: usa le quattro classi da implementare, che devono avere esattamente i nomi, i package, i costruttori e i metodi indicati.
+\begin{lstlisting}
+package app;
+
+import forme.Cerchio;
+import forme.Forma;
+import forme.Misurabile;
+import forme.Rettangolo;
+
+public class TestForme {
+
+    public static double areaTotale(Misurabile[] v) {
+        double somma = 0;
+        for (Misurabile m : v) {
+            somma += m.area();
+        }
+        return somma;
+    }
+
+    public static void main(String[] args) {
+        Misurabile[] forme = {
+            new Rettangolo(3, 4),
+            new Cerchio(5),
+            new Rettangolo(2, 6)
+        };
+        for (Misurabile m : forme) {
+            System.out.printf(
+                    "%s: area %.2f, perimetro %.2f%n",
+                    m, m.area(), m.perimetro());
+        }
+        System.out.printf("area totale: %.2f%n",
+                areaTotale(forme));
+        System.out.println("forme create: "
+                + Forma.getContatore());
+    }
+}
+\end{lstlisting}
+\noindent Con le classi scritte correttamente il programma deve compilare e stampare:
+\begin{lstlisting}
+forma rettangolo: area 12.00, perimetro 14.00
+forma cerchio: area 78.54, perimetro 31.42
+forma rettangolo: area 12.00, perimetro 16.00
+area totale: 102.54
+forme create: 3
+\end{lstlisting}
+\noindent Sui PC con le impostazioni italiane \texttt{printf} stampa la virgola al posto del punto decimale (\texttt{12,00}): va bene lo stesso.
+
+\noindent\textbf{Attenzione}: le classi consegnate saranno verificate anche con \textbf{altri programmi di prova}, non forniti, che creano altre forme e controllano il risultato di ogni metodo. Che \texttt{TestForme} stampi l'output atteso è necessario, ma non basta.
+
+\section*{Consegna \hfill (3 punti per package, compilazione e output)}
+Consegnare i quattro file del package \texttt{forme}, nella cartella \texttt{forme/}: \texttt{Misurabile.java}, \texttt{Forma.java}, \texttt{Rettangolo.java} e \texttt{Cerchio.java}.
+
+\noindent Il programma deve compilare ed essere eseguito dalla cartella che contiene \texttt{forme/} e \texttt{app/}, con i comandi \texttt{javac app/TestForme.java} e \texttt{java app.TestForme}.
+
+\end{document}

@@ -446,7 +446,6 @@ public class Point2D {
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 public abstract class Forma {
     private final String colore;
-
     public Forma(String colore) {
         this.colore = colore;
     }
@@ -471,6 +470,7 @@ public class Cerchio extends Forma {
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
 Forma f = new Cerchio("rosso", 1);  // upcasting
 double a = f.area();                // di Cerchio
+Cerchio c = (Cerchio) f;            // downcasting
 \end{lstlisting}
 
 \column{0.44\textwidth}
@@ -480,13 +480,13 @@ double a = f.area();                // di Cerchio
     \item {\color{blue!55!black}\textbf{ereditarietà}}: una sottoclasse estende una superclasse e ne eredita stato e metodi; è la relazione \textbf{è-un}
     \item {\color{blue!55!black}\textbf{overriding}}: ridefinire nella sottoclasse un metodo ereditato, con la stessa intestazione
     \item {\color{blue!55!black}\textbf{upcasting}}: assegnare un oggetto della sottoclasse a un riferimento della superclasse; è implicito
+    \item {\color{blue!55!black}\textbf{downcasting}}: il passaggio inverso; vuole il cast, lecito solo se l'oggetto è di quella classe
     \item {\color{blue!55!black}\textbf{binding dinamico}}: parte la versione del metodo della classe dell'oggetto, non del tipo del riferimento: è il {\color{blue!55!black}\textbf{polimorfismo}}
     \item {\color{blue!55!black}\textbf{classe astratta}}: non istanziabile; i suoi metodi astratti, senza corpo, li definiscono le sottoclassi
 \end{itemize}
 \textbf{Osservazioni}
 \begin{itemize}\itemsep=1pt
     \item la sottoclasse non vede ciò che è \texttt{private}
-    \item il downcasting vuole il cast
 \end{itemize}
 \end{columns}
 \end{frame}
@@ -692,13 +692,13 @@ public static int fattoriale(int n) {
 \footnotesize
 \textbf{Definizioni}
 \begin{itemize}\itemsep=1pt
-    \item {\color{blue!55!black}\textbf{eccezione}}: un oggetto che segnala che un'operazione non può essere completata; sollevata con \texttt{throw}, è rimandata al chiamante finché un \texttt{catch} la cattura
+    \item {\color{blue!55!black}\textbf{eccezione}}: un oggetto che segnala un'operazione che non può essere completata; sollevata con \texttt{throw}, risale ai chiamanti fino a un \texttt{catch}
     \item {\color{blue!55!black}\textbf{controllata}}: il compilatore obbliga a catturarla o a dichiararla (\texttt{throws}); {\color{blue!55!black}\textbf{non controllata}}: un errore del programma, da evitare
     \item {\color{blue!55!black}\textbf{ricorsione}}: un metodo che richiama se stesso; il {\color{blue!55!black}\textbf{caso base}} non lo richiama, e il caso generico tende al caso base
 \end{itemize}
 \textbf{Osservazioni}
 \begin{itemize}\itemsep=1pt
-    \item \texttt{finally} è eseguito sempre
+    \item \texttt{try}/\texttt{catch}: se nel \texttt{try} è sollevata un'eccezione, il resto è saltato e si esegue il \texttt{catch} di quel tipo; \texttt{finally} è eseguito sempre
 \end{itemize}
 \end{columns}
 \end{frame}
@@ -849,34 +849,77 @@ String riga = in.readLine();    // null alla fine
 % ========================================================================
 \section{Simulazione della prova}
 
-\begin{frame}{La prova d'esame e la simulazione di oggi}
+\begin{frame}{La prova d'esame}
 \begin{columns}[T]
-\column{0.5\textwidth}
-\begin{block}{La prova d'esame}
-\small \textbf{Due ore}, in due parti da 60 minuti e da 30 punti ciascuna: prima la teoria, poi il programma. Il voto è la \textbf{media} delle due parti.
+\column{0.48\textwidth}
+\begin{block}{Parte 1 -- teoria (30 min, 30 punti)}
+\small Su \textbf{Moodle}: 15 domande a risposta multipla su \textbf{tutto il programma}, 2 punti per ogni risposta corretta.
 \end{block}
 \footnotesize
 \begin{itemize}\itemsep=3pt
-    \item \textbf{teoria}: 30 domande a risposta multipla su \textbf{tutto il programma}: \textbf{20} di teoria e \textbf{10} sull'output di un frammento di codice; 1 punto per ogni risposta corretta
-    \item \textbf{programma}: sugli argomenti \textbf{fino ai package} (lezioni 1--9). Si completano le classi descritte dalla traccia. Il \texttt{main} lo fornisce il docente e deve eseguire correttamente; poi il codice è verificato con \textbf{altri test}, nascosti: fino a 30 punti, secondo i test superati
+    \item \textbf{10} domande di teoria e \textbf{5} in cui dire che cosa stampa un frammento di codice
+    \item quattro risposte, una sola corretta
+\end{itemize}
+\vspace{0.1cm}
+\textbf{Il voto}
+\begin{itemize}\itemsep=3pt
+    \item la \textbf{media} delle due parti
+    \item lo scritto si può \textbf{discutere}: fino a 2--3 punti in più
+    \item per la \textbf{lode}: la parte facoltativa della traccia
     \item se su un elaborato viene rilevato l'uso di \textbf{AI generativa}, la prova è \textbf{automaticamente non superata}
-    \item lo scritto si può \textbf{discutere}: fino a 2--3 punti in più; per la \textbf{lode} la traccia ha una parte facoltativa
 \end{itemize}
 
-\column{0.5\textwidth}
+\column{0.04\textwidth}
+\column{0.48\textwidth}
+\begin{block}{Parte 2 -- programma (60 min, 30 punti)}
+\small Con \textbf{VS Code}, sul proprio PC: si completano le classi descritte dalla traccia, sugli argomenti \textbf{fino ai package} (lezioni 1--9).
+\end{block}
 \footnotesize
-\textbf{Oggi}: la seconda parte, il programma, in 60 minuti. I test nascosti chiamano i vostri metodi: \textbf{nomi e intestazioni} vanno seguiti alla lettera, e il programma deve \textbf{compilare}.
+\begin{itemize}\itemsep=3pt
+    \item servono il \textbf{JDK 25} (versione di riferimento) e l'\textbf{Extension Pack for Java}: nel terminale di VS Code, \texttt{javac -version} deve rispondere \texttt{javac 25}
+    \item da Moodle si \textbf{scarica uno zip}: la traccia, il programma di prova con il \texttt{main} già scritto, le impostazioni di VS Code. Si estrae e si apre in VS Code la cartella ottenuta
+    \item il \texttt{main} fornito deve eseguire correttamente; poi il codice è verificato con \textbf{altri test}, nascosti: fino a 30 punti, secondo i test superati
+    \item si \textbf{consegna su Moodle} uno zip con le cartelle \texttt{app} e \texttt{forme}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ========================================================================
+\begin{frame}[fragile]{La simulazione di oggi: un metodo di lavoro e la consegna}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\footnotesize
+\textbf{Oggi}: la parte 2, il programma, in 60 minuti. I test nascosti chiamano i vostri metodi: \textbf{nomi e intestazioni} vanno seguiti alla lettera, e il programma deve \textbf{compilare}.
 
 \vspace{0.15cm}
 \textbf{Un metodo di lavoro}
 \begin{enumerate}\itemsep=3pt
     \item leggere \textbf{tutto} il testo e il diagramma UML prima di scrivere
-    \item creare le cartelle dei package e i file, con la riga \texttt{package}
+    \item creare i file nelle cartelle dei package, con la riga \texttt{package}
     \item scrivere le classi dall'alto della gerarchia verso il basso: interfaccia, superclasse, sottoclassi
-    \item \textbf{compilare spesso}, dalla cartella radice: un errore alla volta
+    \item \textbf{compilare spesso}, dalla cartella del progetto: un errore alla volta
     \item eseguire il programma di prova fornito e confrontare l'output con quello atteso, riga per riga
     \item \textbf{ignorare la parte per la lode} finché tutto il resto non compila e non dà l'output atteso
 \end{enumerate}
+
+\column{0.48\textwidth}
+\footnotesize
+\textbf{La consegna}: uno zip che contiene, \textbf{al primo livello}, le cartelle \texttt{app} e \texttt{forme}
+\begin{lstlisting}[style=shell,basicstyle=\ttfamily\scriptsize\color{white}]
+app/
+    TestForme.java
+forme/
+    Misurabile.java
+    Forma.java
+    Rettangolo.java
+    Cerchio.java
+\end{lstlisting}
+\begin{itemize}\itemsep=2pt
+    \item selezionare \textbf{insieme} \texttt{app} e \texttt{forme}, non la cartella che le contiene
+    \item \textbf{Windows}: tasto destro, \emph{Comprimi in}, \emph{File ZIP} (Windows 10: \emph{Invia a}, \emph{Cartella compressa})
+    \item \textbf{macOS}: tasto destro, \emph{Comprimi}
+    \item aprire lo zip: si devono vedere subito \texttt{app} e \texttt{forme}
+\end{itemize}
 \end{columns}
 \end{frame}
 
@@ -989,7 +1032,7 @@ forma rettangolo: area 12.00, perimetro 16.00
 area totale: 102.54
 forme create: 3
 \end{lstlisting}
-\textbf{Da consegnare}: i quattro file del package \texttt{forme}. Saranno verificati anche con \textbf{altri test}, non forniti.
+\textbf{Da consegnare} su Moodle: uno zip con \texttt{app} e \texttt{forme}, e in \texttt{forme} i quattro file. Saranno verificati anche con \textbf{altri test}, non forniti.
 
 \vspace{0.1cm}
 \textbf{I punti}
